@@ -41,6 +41,7 @@ export default class GameUser extends User {
         this.buddyRequests = []
 
         this.walkingPet = null
+        this.puffle = 0
 
         this.validatePurchase = new PurchaseValidator(this)
 
@@ -159,14 +160,10 @@ export default class GameUser extends User {
 
         this.room.send(this, 'pet_start_walk', { userId: this.id, petId: pet.id }, [])
 
-        // Remove current hand item
-        await this.update({ hand: 0 })
-
-        // Set hand item to pet without updating database
+        // Puffle visual is now handled in its own slot, separate from hand items.
         const petItemId = pet.typeId + 750
-
-        this.hand = petItemId
-        this.sendUpdatePlayer('hand', petItemId)
+        this.puffle = petItemId
+        this.sendUpdatePlayer('puffle', petItemId)
     }
 
     stopWalkingPet() {
@@ -175,6 +172,9 @@ export default class GameUser extends User {
 
             this.walkingPet.walking = false
             this.walkingPet = null
+
+            this.puffle = 0
+            this.sendUpdatePlayer('puffle', 0)
         }
     }
 
@@ -292,6 +292,7 @@ export default class GameUser extends User {
             'neck',
             'body',
             'hand',
+            'puffle',
             'feet',
             'color',
             'photo',

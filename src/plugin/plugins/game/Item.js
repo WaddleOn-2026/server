@@ -28,10 +28,6 @@ export default class Item extends GamePlugin {
         }
 
         const slot = this.db.slots[item.type - 1]
-        if (slot === 'hand') {
-            user.stopWalkingPet()
-        }
-
         user.setItem(slot, args.item)
     }
 
@@ -60,10 +56,6 @@ export default class Item extends GamePlugin {
     removeItem(args, user) {
         if (!this.db.slots.includes(args.type)) {
             return
-        }
-
-        if (args.type === 'hand') {
-            user.stopWalkingPet()
         }
 
         user.setItem(args.type, 0)
