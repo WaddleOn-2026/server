@@ -287,6 +287,7 @@ export default class GameUser extends User {
             'id',
             'username',
             'joinTime',
+            'agentStatus',
             'head',
             'face',
             'neck',

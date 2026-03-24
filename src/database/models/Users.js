@@ -102,6 +102,11 @@ export default class Users extends BaseModel {
                     type: DataTypes.INTEGER(3),
                     allowNull: false,
                     defaultValue: 0
+                },
+                agentStatus: {
+                    type: DataTypes.BOOLEAN,
+                    allowNull: false,
+                    defaultValue: 0
                 }
             },
             { sequelize, timestamps: false, tableName: 'users' }
