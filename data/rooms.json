@@ -64,6 +64,14 @@
         "spawn": 0
     },
     {
+        "id": 212,
+        "name": "agentlobbymulti",
+        "member": 0,
+        "maxUsers": 80,
+        "game": 0,
+        "spawn": 0
+    },
+    {
         "id": 220,
         "name": "lodge",
         "member": 0,
@@ -120,12 +128,44 @@
         "spawn": 0
     },
     {
+        "id": 330,
+        "name": "pizza",
+        "member": 0,
+        "maxUsers": 80,
+        "game": 0,
+        "spawn": 0
+    },
+    {
         "id": 400,
         "name": "beach",
         "member": 0,
         "maxUsers": 80,
         "game": 0,
         "spawn": 1
+    },
+    {
+        "id": 410,
+        "name": "light",
+        "member": 0,
+        "maxUsers": 80,
+        "game": 0,
+        "spawn": 0
+    },
+    {
+        "id": 411,
+        "name": "beacon",
+        "member": 0,
+        "maxUsers": 80,
+        "game": 0,
+        "spawn": 0
+    },
+    {
+        "id": 436,
+        "name": "pufflewild",
+        "member": 0,
+        "maxUsers": 80,
+        "game": 0,
+        "spawn": 0
     },
     {
         "id": 800,
@@ -160,6 +200,14 @@
         "spawn": 0
     },
     {
+        "id": 804,
+        "name": "boiler",
+        "member": 0,
+        "maxUsers": 80,
+        "game": 0,
+        "spawn": 0
+    },
+    {
         "id": 805,
         "name": "berg",
         "member": 0,
@@ -178,6 +226,14 @@
     {
         "id": 807,
         "name": "shack",
+        "member": 0,
+        "maxUsers": 80,
+        "game": 0,
+        "spawn": 0
+    },
+    {
+        "id": 808,
+        "name": "mine",
         "member": 0,
         "maxUsers": 80,
         "game": 0,
@@ -258,6 +314,14 @@
     {
         "id": 909,
         "name": "thinice",
+        "member": 0,
+        "maxUsers": 80,
+        "game": 1,
+        "spawn": 0
+    },
+    {
+        "id": 910,
+        "name": "pizzatron",
         "member": 0,
         "maxUsers": 80,
         "game": 1,
