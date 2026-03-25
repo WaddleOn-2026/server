@@ -43,8 +43,12 @@
         }
     },
     "cooldowns": {
-        "send_emote": 250,
-        "send_frame": 250
+        "token_login": 500,
+        "send_message": 333,
+        "send_safe": 333,
+        "send_emote": 333,
+        "send_joke": 333,
+        "send_tour": 333
     },
     "game": {
         "preferredSpawn": 0,
