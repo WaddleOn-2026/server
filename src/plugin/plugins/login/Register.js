@@ -152,23 +152,19 @@ export default class Register extends Plugin {
     }
 
     async onRegisterSuccess(args, user) {
-        try {
-            let color = isNumber(args.color) && args.color <= 15 ? args.color : 1
-            let password = await bcrypt.hash(args.password, this.config.crypto.rounds)
+        let color = isNumber(args.color) && args.color <= 15 ? args.color : 1
+        let password = await bcrypt.hash(args.password, this.config.crypto.rounds)
 
-            console.log(args.email)
-            let newUser = await this.db.users.create({
-                username: args.username,
-                email: args.email,
-                password: password,
-                color: color
-            })
+        let emplaced = await user.emplace({
+            username: args.username,
+            email: args.email,
+            password: password,
+            color: color
+        })
 
-            Object.assign(user, newUser.get({ plain: true }))
-            user.setPermissions()
-
+        if (emplaced) {
             return await genSuccessResult(user, this.db, this.config)
-        } catch {
+        } else {
             return this.responses.genericError
         }
     }
