@@ -296,6 +296,22 @@
         "spawn": 0
     },
     {
+        "id": 905,
+        "name": "cart",
+        "member": 0,
+        "maxUsers": 80,
+        "game": 1,
+        "spawn": 0
+    },
+    {
+        "id": 906,
+        "name": "jetpack",
+        "member": 0,
+        "maxUsers": 80,
+        "game": 1,
+        "spawn": 0
+    },
+    {
         "id": 907,
         "name": "mission1",
         "member": 0,
@@ -416,8 +432,24 @@
         "spawn": 0
     },
     {
+        "id": 928,
+        "name": "rescue",
+        "member": 0,
+        "maxUsers": 80,
+        "game": 1,
+        "spawn": 0
+    },
+    {
         "id": 951,
         "name": "sensei",
+        "member": 0,
+        "maxUsers": 80,
+        "game": 1,
+        "spawn": 0
+    },
+    {
+        "id": 952,
+        "name": "dancing",
         "member": 0,
         "maxUsers": 80,
         "game": 1,
