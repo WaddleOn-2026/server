@@ -1,6 +1,6 @@
 import GamePlugin from '@plugin/GamePlugin'
 
-import { hasProps } from '@utils/validation'
+import { hasProps, isLength, isString } from '@utils/validation'
 
 
 export default class Buddy extends GamePlugin {
@@ -13,12 +13,31 @@ export default class Buddy extends GamePlugin {
             'buddy_accept': this.buddyAccept,
             'buddy_reject': this.buddyReject,
             'buddy_remove': this.buddyRemove,
-            'buddy_find': this.buddyFind
+            'buddy_find': this.buddyFind,
+            'buddy_search': this.buddySearch,
+            'buddy_toggle_best_friend': this.buddyToggleBestFriend
         }
     }
 
-    buddyRequest(args, user) {
+    async buddyRequest(args, user) {
         let recipient = this.usersById[args.id]
+
+        if (await this.db.buddies.findOne({ where: { userId: args.id, buddyId: user.id } })) {
+            return
+        }
+
+        const existingRequest = await this.db.buddiesRequest.findOne({
+            where: { userId: args.id, requesterId: user.id }
+        })
+
+        if (existingRequest) {
+            return
+        }
+
+        await this.db.buddiesRequest.create({
+            userId: args.id,
+            requesterId: user.id
+        })
 
         if (!recipient) {
             return
@@ -41,6 +60,7 @@ export default class Buddy extends GamePlugin {
         }
 
         recipient.buddyRequests.push(user.id)
+        recipient.addBuddyRequest(user.id, user.username)
         recipient.send('buddy_request', { id: user.id, username: user.username })
     }
 
@@ -58,6 +78,7 @@ export default class Buddy extends GamePlugin {
         }
 
         user.clearBuddyRequest(args.id)
+        await this.db.buddiesRequest.destroy({ where: { userId: user.id, requesterId: args.id } })
 
         let requester = this.usersById[args.id]
         let username
@@ -74,8 +95,14 @@ export default class Buddy extends GamePlugin {
         user.addBuddy(args.id, username)
     }
 
-    buddyReject(args, user) {
+    async buddyReject(args, user) {
+        if (!hasProps(args, 'id')) {
+            return
+        }
+
         user.buddyRequests = user.buddyRequests.filter(item => item != args.id)
+        user.buddyRequestDetails = user.buddyRequestDetails.filter(item => item.id != args.id)
+        await this.db.buddiesRequest.destroy({ where: { userId: user.id, requesterId: args.id } })
     }
 
     buddyRemove(args, user) {
@@ -114,6 +141,58 @@ export default class Buddy extends GamePlugin {
         }
 
         user.send('buddy_find', result)
+    }
+
+    async buddySearch(args, user) {
+        if (!hasProps(args, 'username') || !isString(args.username)) {
+            return
+        }
+
+        const username = args.username.trim()
+
+        if (!isLength(username, 1, 20)) {
+            user.send('buddy_search_result', { id: 0, username })
+            return
+        }
+
+        const found = await this.db.getUserByUsername(username)
+
+        if (!found) {
+            user.send('buddy_search_result', { id: 0, username })
+            return
+        }
+
+        user.send('buddy_search_result', {
+            id: found.id,
+            username: found.username
+        })
+    }
+
+    async buddyToggleBestFriend(args, user) {
+        if (!hasProps(args, 'id')) {
+            return
+        }
+
+        const buddyId = parseInt(args.id, 10)
+        if (!Number.isFinite(buddyId)) {
+            return
+        }
+
+        if (!user.buddies.includes(buddyId)) {
+            return
+        }
+
+        const buddyRecord = user.buddies.collection?.[buddyId]
+        const nextBestBuddy = !(buddyRecord?.bestBuddy)
+
+        await this.db.buddies.update(
+            { bestBuddy: nextBestBuddy },
+            { where: { userId: user.id, buddyId: buddyId } }
+        )
+
+        if (buddyRecord) {
+            buddyRecord.bestBuddy = nextBestBuddy
+        }
     }
 
 }

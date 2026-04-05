@@ -196,7 +196,8 @@ export default class Login extends Plugin {
             success: true,
             username: user.username,
             key: randomKey,
-            populations: populations
+            populations: populations,
+            buddyRequests: user.buddyRequestDetails || []
         }
     }
 
