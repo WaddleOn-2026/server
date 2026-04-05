@@ -39,6 +39,7 @@ export default class GameUser extends User {
         this.frame
 
         this.buddyRequests = []
+        this.buddyRequestDetails = []
 
         this.walkingPet = null
         this.puffle = 0
@@ -115,6 +116,16 @@ export default class GameUser extends User {
         this.send('buddy_accept', { id: id, username: username, requester: requester, online: online })
     }
 
+    addBuddyRequest(id, username) {
+        if (!this.buddyRequests.includes(id)) {
+            this.buddyRequests.push(id)
+        }
+
+        if (!this.buddyRequestDetails.some(request => request.id == id)) {
+            this.buddyRequestDetails.push({ id, username })
+        }
+    }
+
     removeBuddy(id) {
         this.buddies.remove(id)
 
@@ -123,6 +134,7 @@ export default class GameUser extends User {
 
     clearBuddyRequest(id) {
         this.buddyRequests = this.buddyRequests.filter(request => request != id)
+        this.buddyRequestDetails = this.buddyRequestDetails.filter(request => request.id != id)
     }
 
     updateCoins(coins, gameOver = false) {
@@ -207,6 +219,16 @@ export default class GameUser extends User {
                         separate: true
                     },
                     {
+                        model: this.db.buddiesRequest,
+                        as: 'buddyRequests',
+                        include: {
+                            model: this.db.users,
+                            as: 'requester',
+                            attributes: ['username']
+                        },
+                        separate: true
+                    },
+                    {
                         model: this.db.ignores,
                         as: 'ignores',
                         include: {
@@ -263,6 +285,11 @@ export default class GameUser extends User {
             Object.assign(this, user.get({ plain: true }))
 
             this.buddies = new BuddyCollection(this, user.buddies)
+            this.buddyRequests = user.buddyRequests.map(request => request.requesterId)
+            this.buddyRequestDetails = user.buddyRequests.map(request => ({
+                id: request.requesterId,
+                username: request.requester?.username || ''
+            }))
             this.ignores = new IgnoreCollection(this, user.ignores)
             this.inventory = new InventoryCollection(this, user.inventory)
             this.igloos = new IglooCollection(this, user.igloos)
@@ -298,6 +325,7 @@ export default class GameUser extends User {
             'color',
             'photo',
             'flag',
+            'buddyRequestDetails',
             'x',
             'y',
             'frame'

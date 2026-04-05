@@ -26,8 +26,14 @@ CREATE TABLE `bans` (
 
 CREATE TABLE `buddies` (
   `userId` int(11) NOT NULL,
-  `buddyId` int(11) NOT NULL
+  `buddyId` int(11) NOT NULL,
+  `bestBuddy` tinyint(1) NOT NULL DEFAULT 0
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1 COMMENT='User buddies';
+
+CREATE TABLE `buddies_request` (
+  `userId` int(11) NOT NULL,
+  `requesterId` int(11) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=latin1 COMMENT='User buddy requests';
 
 CREATE TABLE `cards` (
   `userId` int(11) NOT NULL,
@@ -151,6 +157,10 @@ ALTER TABLE `buddies`
   ADD PRIMARY KEY (`userId`,`buddyId`) USING BTREE,
   ADD KEY `buddies_ibfk_2` (`buddyId`);
 
+ALTER TABLE `buddies_request`
+  ADD PRIMARY KEY (`userId`,`requesterId`) USING BTREE,
+  ADD KEY `buddies_request_ibfk_2` (`requesterId`);
+
 ALTER TABLE `cards`
   ADD PRIMARY KEY (`userId`,`cardId`);
 
@@ -218,6 +228,10 @@ ALTER TABLE `bans`
 ALTER TABLE `buddies`
   ADD CONSTRAINT `buddies_ibfk_1` FOREIGN KEY (`userId`) REFERENCES `users` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
   ADD CONSTRAINT `buddies_ibfk_2` FOREIGN KEY (`buddyId`) REFERENCES `users` (`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+
+ALTER TABLE `buddies_request`
+  ADD CONSTRAINT `buddies_request_ibfk_1` FOREIGN KEY (`userId`) REFERENCES `users` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  ADD CONSTRAINT `buddies_request_ibfk_2` FOREIGN KEY (`requesterId`) REFERENCES `users` (`id`) ON DELETE CASCADE ON UPDATE CASCADE;
 
 ALTER TABLE `cards`
   ADD CONSTRAINT `cards_ibfk_1` FOREIGN KEY (`userId`) REFERENCES `users` (`id`) ON DELETE CASCADE ON UPDATE CASCADE;

@@ -15,6 +15,11 @@ export default class Buddies extends BaseModel {
                     type: DataTypes.INTEGER(11),
                     allowNull: false,
                     primaryKey: true
+                },
+                bestBuddy: {
+                    type: DataTypes.BOOLEAN,
+                    allowNull: false,
+                    defaultValue: false
                 }
             },
             { sequelize, timestamps: false, tableName: 'buddies' }
