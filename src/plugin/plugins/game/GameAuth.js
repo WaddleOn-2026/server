@@ -100,6 +100,8 @@ export default class GameAuth extends GamePlugin {
             response.token = token
         }
 
+        response.buddyRequests = Array.isArray(user.buddyRequestDetails) ? user.buddyRequestDetails : []
+
         user.send('game_auth', response)
     }
 

@@ -130,6 +130,10 @@ export default class Users extends BaseModel {
             foreignKey: 'userId',
             as: 'buddies'
         })
+        this.hasMany(db.buddiesRequest, {
+            foreignKey: 'userId',
+            as: 'buddyRequests'
+        })
         this.belongsTo(db.buddies, {
             foreignKey: 'id'
         })
