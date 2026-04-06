@@ -17,7 +17,8 @@ export async function genSuccessResult(user, db, config) {
         success: true,
         username: user.username,
         key: randomKey,
-        populations: populations
+        populations: populations,
+        buddyRequests: user.buddyRequestDetails || []
     }
 }
 
