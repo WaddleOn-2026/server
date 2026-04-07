@@ -43,6 +43,23 @@ export default class User {
         return crypto.createHash('sha256').update(string).digest('hex')
     }
 
+    async emplace(data) {
+        try {
+            const user = await this.db.users.create(data)
+            if (!user) {
+                return false
+            }
+
+            Object.assign(this, user.get({ plain: true }))
+            this.setPermissions()
+
+            return true
+        } catch (error) {
+            this.handler.error(error)
+            return false
+        }
+    }
+
     async load(username, selector = null) {
         try {
             const user = await this.db.users.findOne({

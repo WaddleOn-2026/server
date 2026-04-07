@@ -1,4 +1,5 @@
 {
+    "captchaSecret": "",
     "crypto": {
         "secret": "",
         "rounds": 10,
