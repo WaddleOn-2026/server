@@ -1,10 +1,9 @@
 import Plugin from '@plugin/Plugin'
 
+import { genSuccessResult } from '@utils/login'
 import { hasProps, isLength, isString } from '@utils/validation'
 
 import bcrypt from 'bcrypt'
-import crypto from 'crypto'
-import jwt from 'jsonwebtoken'
 import Validator from 'fastest-validator'
 
 
@@ -126,7 +125,7 @@ export default class Login extends Plugin {
             return banned
         }
 
-        return await this.onLoginSuccess(user)
+        return await genSuccessResult(user, this.db, this.config)
     }
 
     async compareTokens(args, user) {
@@ -162,7 +161,7 @@ export default class Login extends Plugin {
             return banned
         }
 
-        return await this.onLoginSuccess(user)
+        return await genSuccessResult(user, this.db, this.config)
     }
 
     checkBanned(user) {
@@ -179,56 +178,6 @@ export default class Login extends Plugin {
             success: false,
             message: `Banned:\nYou are banned for the next ${hours} hours`
         }
-    }
-
-    async onLoginSuccess(user) {
-        // Generate random key, used by client for authentication
-        let randomKey = crypto.randomBytes(32).toString('hex')
-        // Generate new login key, used to validate user on game server
-        let loginKey = await this.genLoginKey(user, randomKey)
-
-        let populations = await this.getWorldPopulations(user.isModerator)
-
-        // All validation passed
-        await user.update({ loginKey })
-
-        return {
-            success: true,
-            username: user.username,
-            key: randomKey,
-            populations: populations,
-            buddyRequests: user.buddyRequestDetails || []
-        }
-    }
-
-    async genLoginKey(user, randomKey) {
-        let hash = user.createLoginHash(randomKey)
-
-        return jwt.sign({
-            hash: hash
-        }, this.config.crypto.secret, { expiresIn: this.config.crypto.loginKeyExpiry })
-    }
-
-    async getWorldPopulations(isModerator) {
-        let pops = await this.db.getWorldPopulations()
-        let populations = {}
-
-        for (let world of Object.keys(pops)) {
-            let maxUsers = this.config.worlds[world].maxUsers
-            let population = pops[world].population
-
-            if (population >= maxUsers) {
-                populations[world] = (isModerator) ? 5 : 6
-                continue
-            }
-
-            let barSize = Math.round(maxUsers / 5)
-            let bars = Math.max(Math.ceil(population / barSize), 1) || 1
-
-            populations[world] = bars
-        }
-
-        return populations
     }
 
 }
