@@ -128,6 +128,14 @@
         "spawn": 0
     },
     {
+        "id": 323,
+        "name": "agentcom",
+        "member": 0,
+        "maxUsers": 80,
+        "game": 0,
+        "spawn": 0
+    },
+    {
         "id": 330,
         "name": "pizza",
         "member": 0,
