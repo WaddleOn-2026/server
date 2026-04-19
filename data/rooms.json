@@ -464,6 +464,14 @@
         "spawn": 0
     },
     {
+        "id": 959,
+        "name": "smoothie",
+        "member": 0,
+        "maxUsers": 80,
+        "game": 1,
+        "spawn": 0
+    },
+    {
         "id": 998,
         "name": "card",
         "member": 0,
