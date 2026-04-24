@@ -32,7 +32,7 @@ export default class GameAuth extends GamePlugin {
             return user.close()
         }
 
-        if (!isLength(args.username, 4, 12) || !isLength(args.key, 64, 64)) {
+        if (!isLength(args.username, 3, 20) || !isLength(args.key, 64, 64)) {
             return user.close()
         }
 
