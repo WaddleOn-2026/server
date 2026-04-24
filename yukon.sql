@@ -106,7 +106,7 @@ CREATE TABLE `postcards` (
 
 CREATE TABLE `users` (
   `id` int(11) NOT NULL,
-  `username` varchar(12) NOT NULL,
+  `username` varchar(20) NOT NULL,
   `email` varchar(254) DEFAULT NULL,
   `password` char(60) NOT NULL,
   `loginKey` text DEFAULT NULL,
