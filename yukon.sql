@@ -205,7 +205,7 @@ ALTER TABLE `postcards`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
 
 ALTER TABLE `users`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+  MODIFY `id` int(11) NOT NULL;
 
 
 ALTER TABLE `auth_tokens`
