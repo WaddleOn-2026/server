@@ -6,6 +6,8 @@ import Room from '@objects/room/Room'
 import TableFactory from '@objects/room/table/TableFactory'
 import Waddle from '@objects/room/waddle/Waddle'
 
+import AntiCheat from '@security/AntiCheat'
+
 import data from '@data/data'
 
 
@@ -32,6 +34,7 @@ export default class GameHandler extends BaseHandler {
         this.setMatchmakers()
 
         this.openIgloos = new OpenIgloos()
+        this.antiCheat = new AntiCheat(this)
 
         this.startPlugins('/game')
 

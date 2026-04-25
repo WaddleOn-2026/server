@@ -18,6 +18,9 @@ import EventEmitter from 'events'
 import { Op } from 'sequelize'
 
 
+const maxCoins = 1000000000
+
+
 export default class GameUser extends User {
 
     constructor(server, socket) {
@@ -33,6 +36,7 @@ export default class GameUser extends User {
         this.room
         this.waddle
         this.minigameRoom
+        this.gameSession = null
 
         this.x
         this.y
@@ -96,7 +100,24 @@ export default class GameUser extends User {
         this.y = y
         this.frame = 1
 
+        this.clearGameSession()
+
         this.room.add(this)
+    }
+
+    startGameSession(room, sessionId) {
+        this.gameSession = {
+            id: sessionId,
+            roomId: room.id,
+            startedAt: Date.now(),
+            paid: false
+        }
+
+        return this.gameSession
+    }
+
+    clearGameSession() {
+        this.gameSession = null
     }
 
     joinTable(table) {
@@ -126,17 +147,27 @@ export default class GameUser extends User {
     }
 
     updateCoins(coins, gameOver = false) {
-        coins = parseInt(coins)
+        coins = this.normalizeCoinDelta(coins)
 
-        if (!isNaN(coins)) {
-            coins = Math.max(Math.min(1000000000, this.coins + coins), 0)
+        if (coins !== null) {
+            coins = Math.max(Math.min(maxCoins, this.coins + coins), 0)
 
             this.update({ coins: coins })
         }
 
         if (gameOver) {
-            this.send('game_over', { coins: coins || this.coins })
+            this.send('game_over', { coins: this.coins })
         }
+    }
+
+    normalizeCoinDelta(coins) {
+        coins = Number(coins)
+
+        if (!Number.isFinite(coins)) {
+            return null
+        }
+
+        return Math.trunc(coins)
     }
 
     async addSystemMail(postcardId, details = null) {
