@@ -1,6 +1,6 @@
 import Plugin from '@plugin/Plugin'
 
-import { genSuccessResult } from '@utils/login'
+import { createValidationSchema, genSuccessResult } from '@utils/login'
 import { isNumber } from '@utils/validation'
 import { Op } from 'sequelize'
 
@@ -69,38 +69,11 @@ export default class Register extends Plugin {
                 messages: {
                     email: 'You are unable to register an account using this email address',
                     emailEmpty: 'You must provide an Email Address to enter Club Penguin',
-                    emailMin: 'Your Email Address is too short. Please try again',
-                    emailMax: 'Your Email Address is too long. Please try again'
+                    emailMin: 'Your Email Address must be at least {expected} characters',
+                    emailMax: 'Your Email Address must be at most {expected} characters'
                 }
             },
-            username: {
-                empty: false,
-                trim: true,
-                type: 'string',
-                pattern: /[A-Za-z0-9 ]/,
-                min: 4,
-                max: 12,
-                messages: {
-                    stringEmpty: 'You must provide your Penguin Name to enter Club Penguin',
-                    stringMin: 'Your Penguin Name is too short. Please try again',
-                    stringMax: 'Your Penguin Name is too long. Please try again',
-                    stringPattern: 'This username is not accepted'
-                }
-            },
-            password: {
-                empty: false,
-                trim: true,
-                type: 'string',
-                pattern: /^(?=.*[A-Z])(?=.*[0-9])(?=.*[!@#$%^&*()_+\-=\[\]{};\':"\\\\|,.<>\/?`~ ]).+$/,
-                min: 8,
-                max: 60,
-                messages: {
-                    stringEmpty: 'You must provide your password to enter Club Penguin',
-                    stringMin: 'Your password is too short. Please try again',
-                    stringMax: 'Your password is too long. Please try again',
-                    stringPattern: 'Your password must contain one uppercase letter, numbers, and one symbol'
-                }
-            }
+            ...createValidationSchema()
         }
 
         return validator.compile(schema)

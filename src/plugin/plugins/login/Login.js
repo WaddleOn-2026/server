@@ -1,6 +1,6 @@
 import Plugin from '@plugin/Plugin'
 
-import { genSuccessResult } from '@utils/login'
+import { createValidationSchema, genSuccessResult } from '@utils/login'
 import { hasProps, isLength, isString } from '@utils/validation'
 
 import bcrypt from 'bcrypt'
@@ -78,35 +78,7 @@ export default class Login extends Plugin {
 
     createValidator() {
         let validator = new Validator()
-
-        let schema = {
-            username: {
-                empty: false,
-                trim: true,
-                type: 'string',
-                min: 4,
-                max: 12,
-                messages: {
-                    stringEmpty: 'You must provide your Penguin Name to enter Club Penguin',
-                    stringMin: 'Your Penguin Name is too short. Please try again',
-                    stringMax: 'Your Penguin Name is too long. Please try again',
-                }
-            },
-            password: {
-                empty: false,
-                trim: true,
-                type: 'string',
-                min: 3,
-                max: 128,
-                messages: {
-                    stringEmpty: 'You must provide your password to enter Club Penguin',
-                    stringMin: 'Your password is too short. Please try again',
-                    stringMax: 'Your password is too long. Please try again'
-                }
-            }
-        }
-
-        return validator.compile(schema)
+        return validator.compile(createValidationSchema())
     }
 
     async comparePasswords(args, user) {
