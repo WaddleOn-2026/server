@@ -2,6 +2,40 @@ import crypto from 'crypto'
 import jwt from 'jsonwebtoken'
 
 
+// TODO: increase username max length to 20 when we can better support it
+export function createValidationSchema() {
+    return {
+        username: {
+            empty: false,
+            trim: true,
+            type: 'string',
+            pattern: /[A-Za-z0-9 ]/,
+            min: 3,
+            max: 12,
+            messages: {
+                stringEmpty: 'You must provide your Penguin Name to enter Club Penguin',
+                stringMin: 'Your Penguin Name must be at least {expected} characters',
+                stringMax: 'Your Penguin Name must be at most {expected} characters',
+                stringPattern: 'This Penguin Name is not accepted'
+            }
+        },
+        password: {
+            empty: false,
+            trim: true,
+            type: 'string',
+            pattern: /^(?=.*[A-Z])(?=.*[0-9])(?=.*[!@#$%^&*()_+\-=\[\]{};\':"\\\\|,.<>\/?`~ ]).+$/,
+            min: 8,
+            max: 60,
+            messages: {
+                stringEmpty: 'You must provide your password to enter Club Penguin',
+                stringMin: 'Your password must be at least {expected} characters',
+                stringMax: 'Your password must be at most {expected} characters',
+                stringPattern: 'Your password must contain one uppercase letter, numbers, and one symbol'
+            }
+        }
+    }
+}
+
 export async function genSuccessResult(user, db, config) {
     // Generate random key, used by client for authentication
     let randomKey = crypto.randomBytes(32).toString('hex')
