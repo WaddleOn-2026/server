@@ -14,6 +14,7 @@
                 "@database": "./src/database",
                 "@objects": "./src/objects",
                 "@plugin": "./src/plugin",
+                "@security": "./src/security",
                 "@utils": "./src/utils"
             }
         }]

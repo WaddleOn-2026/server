@@ -13,8 +13,7 @@ export default class Users extends BaseModel {
                 id: {
                     type: DataTypes.INTEGER(11),
                     allowNull: false,
-                    primaryKey: true,
-                    autoIncrement: true
+                    primaryKey: true
                 },
                 username: {
                     type: DataTypes.STRING(12),
@@ -167,6 +166,14 @@ export default class Users extends BaseModel {
         this.hasMany(db.pets, {
             foreignKey: 'userId',
             as: 'pets'
+        })
+        this.hasMany(db.antiCheatEvents, {
+            foreignKey: 'userId',
+            as: 'antiCheatEvents'
+        })
+        this.hasMany(db.antiCheatStrikes, {
+            foreignKey: 'userId',
+            as: 'antiCheatStrikes'
         })
     }
 
