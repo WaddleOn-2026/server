@@ -49,7 +49,9 @@
         "send_safe": 333,
         "send_emote": 333,
         "send_joke": 333,
-        "send_tour": 333
+        "send_tour": 333,
+        "game_over": 1000,
+        "report_player": 5000
     },
     "game": {
         "preferredSpawn": 0,

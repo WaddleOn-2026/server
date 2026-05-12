@@ -1,5 +1,18 @@
 import GamePlugin from '@plugin/GamePlugin'
 
+const reportCategories = [
+    'bad_language',
+    'rude_or_mean',
+    'lying_or_scamming',
+    'cheating',
+    'bad_penguin_name',
+    'personal_information',
+    'spam',
+    'other'
+]
+
+const highPriorityCategories = new Set(['cheating', 'bad_penguin_name', 'personal_information'])
+
 
 export default class Moderation extends GamePlugin {
 
@@ -7,10 +20,46 @@ export default class Moderation extends GamePlugin {
         super(handler)
 
         this.events = {
+            'report_player': this.reportPlayer,
             'mute_player': this.mutePlayer,
             'kick_player': this.kickPlayer,
             'ban_player': this.banPlayer
         }
+    }
+
+    async reportPlayer(args, user) {
+        const reportedUserId = Number.parseInt(args.id, 10)
+        if (!Number.isInteger(reportedUserId) || reportedUserId === user.id) {
+            return
+        }
+
+        const reportedUser = this.usersById[reportedUserId] || await this.db.getUserById(reportedUserId)
+        if (!reportedUser) {
+            return
+        }
+
+        const category = normalizeCategory(args.category)
+        const onlineReportedUser = this.usersById[reportedUserId]
+
+        await this.db.moderationReports.create({
+            reporterUserId: user.id,
+            reportedUserId,
+            category,
+            status: 'pending',
+            priority: highPriorityCategories.has(category) ? 'high' : 'normal',
+            message: String(args.message || 'Player card report.').slice(0, 500),
+            evidence: {
+                reporterUsername: user.username,
+                reportedUsername: reportedUser.username,
+                online: Boolean(onlineReportedUser)
+            },
+            roomId: onlineReportedUser?.room?.id || user.room?.id || null,
+            world: this.handler.id,
+            createdAt: new Date(),
+            updatedAt: new Date()
+        })
+
+        user.send('report_player', { success: true })
     }
 
     mutePlayer(args, user) {
@@ -67,4 +116,10 @@ export default class Moderation extends GamePlugin {
             : (await this.db.getUserById(id)).rank
     }
 
+}
+
+function normalizeCategory(category) {
+    const normalized = String(category || 'other').toLowerCase()
+
+    return reportCategories.includes(normalized) ? normalized : 'other'
 }
