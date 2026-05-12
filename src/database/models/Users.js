@@ -21,7 +21,7 @@ export default class Users extends BaseModel {
                 },
                 email: {
                     type: DataTypes.STRING(254),
-                    allowNull: false
+                    allowNull: true
                 },
                 password: {
                     type: DataTypes.STRING(60),
@@ -40,6 +40,15 @@ export default class Users extends BaseModel {
                     type: DataTypes.BOOLEAN,
                     allowNull: false,
                     defaultValue: 0
+                },
+                emailVerified: {
+                    type: DataTypes.BOOLEAN,
+                    allowNull: false,
+                    defaultValue: 0
+                },
+                emailVerifiedAt: {
+                    type: Sequelize.DATE,
+                    allowNull: true
                 },
                 joinTime: {
                     type: Sequelize.DATE,

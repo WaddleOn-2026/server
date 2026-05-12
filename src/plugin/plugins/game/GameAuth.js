@@ -49,6 +49,10 @@ export default class GameAuth extends GamePlugin {
             return user.close()
         }
 
+        if (!user.emailVerified) {
+            return user.close()
+        }
+
         this.compareLoginKey(args, user)
     }
 
