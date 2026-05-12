@@ -3,7 +3,7 @@ import jwt from 'jsonwebtoken'
 
 
 // TODO: increase username max length to 20 when we can better support it
-export function createValidationSchema() {
+function createUsernameValidationSchema() {
     return {
         username: {
             empty: false,
@@ -18,7 +18,28 @@ export function createValidationSchema() {
                 stringMax: 'Your Penguin Name must be at most {expected} characters',
                 stringPattern: 'This Penguin Name is not accepted'
             }
-        },
+        }
+    }
+}
+
+export function createLoginValidationSchema() {
+    return {
+        ...createUsernameValidationSchema(),
+        password: {
+            empty: false,
+            type: 'string',
+            max: 60,
+            messages: {
+                stringEmpty: 'You must provide your password to enter Club Penguin',
+                stringMax: 'Your password must be at most {expected} characters'
+            }
+        }
+    }
+}
+
+export function createValidationSchema() {
+    return {
+        ...createUsernameValidationSchema(),
         password: {
             empty: false,
             trim: true,

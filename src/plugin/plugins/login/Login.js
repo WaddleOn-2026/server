@@ -1,6 +1,6 @@
 import Plugin from '@plugin/Plugin'
 
-import { createValidationSchema, genSuccessResult } from '@utils/login'
+import { createLoginValidationSchema, genSuccessResult } from '@utils/login'
 import { hasProps, isLength, isString } from '@utils/validation'
 
 import bcrypt from 'bcrypt'
@@ -31,6 +31,10 @@ export default class Login extends Plugin {
             permaBan: {
                 success: false,
                 message: 'Banned:\nYou are banned forever'
+            },
+            emailNotVerified: {
+                success: false,
+                message: 'Please verify your email address before logging in.'
             }
         }
     }
@@ -78,7 +82,7 @@ export default class Login extends Plugin {
 
     createValidator() {
         let validator = new Validator()
-        return validator.compile(createValidationSchema())
+        return validator.compile(createLoginValidationSchema())
     }
 
     async comparePasswords(args, user) {
@@ -95,6 +99,11 @@ export default class Login extends Plugin {
         let banned = this.checkBanned(user)
         if (banned) {
             return banned
+        }
+
+        let accountState = this.checkAccountState(user)
+        if (accountState) {
+            return accountState
         }
 
         return await genSuccessResult(user, this.db, this.config)
@@ -133,6 +142,11 @@ export default class Login extends Plugin {
             return banned
         }
 
+        let accountState = this.checkAccountState(user)
+        if (accountState) {
+            return accountState
+        }
+
         return await genSuccessResult(user, this.db, this.config)
     }
 
@@ -152,4 +166,9 @@ export default class Login extends Plugin {
         }
     }
 
+    checkAccountState(user) {
+        if (!user.emailVerified) {
+            return this.responses.emailNotVerified
+        }
+    }
 }
