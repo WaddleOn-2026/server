@@ -167,6 +167,10 @@ export default class Login extends Plugin {
     }
 
     checkAccountState(user) {
+        if (this.config.account?.requireEmailVerification === false) {
+            return
+        }
+
         if (!user.emailVerified) {
             return this.responses.emailNotVerified
         }

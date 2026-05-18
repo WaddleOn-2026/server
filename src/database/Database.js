@@ -1,11 +1,6 @@
 import fs from 'fs'
 import path from 'path'
 import Sequelize from 'sequelize'
-import crypto from 'crypto'
-
-
-const minUserId = 1000000
-const maxUserId = 9999999
 
 
 export default class Database {
@@ -86,26 +81,7 @@ export default class Database {
     }
 
     async createUser(values) {
-        return await this.users.create({
-            ...values,
-            id: values.id ?? await this.generateUserId()
-        })
-    }
-
-    async generateUserId() {
-        for (let attempts = 0; attempts < 50; attempts++) {
-            const id = crypto.randomInt(minUserId, maxUserId + 1)
-            const existing = await this.users.findByPk(id, {
-                attributes: ['id'],
-                raw: true
-            })
-
-            if (!existing) {
-                return id
-            }
-        }
-
-        throw new Error('Unable to generate an unused user ID')
+        return await this.users.create(values)
     }
 
     async getUsername(userId) {

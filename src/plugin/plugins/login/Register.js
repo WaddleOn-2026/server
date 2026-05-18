@@ -132,7 +132,9 @@ export default class Register extends Plugin {
             username: args.username,
             email: args.email,
             password: password,
-            color: color
+            color: color,
+            emailVerified: this.config.account?.requireEmailVerification === false,
+            emailVerifiedAt: this.config.account?.requireEmailVerification === false ? new Date() : null
         })
 
         if (emplaced) {
