@@ -60,8 +60,9 @@ export default class Buddy extends GamePlugin {
         }
 
         recipient.buddyRequests.push(user.id)
-        recipient.addBuddyRequest(user.id, user.username)
-        recipient.send('buddy_request', { id: user.id, username: user.username })
+        const displayName = user.displayName || user.username
+        recipient.addBuddyRequest(user.id, displayName)
+        recipient.send('buddy_request', { id: user.id, username: displayName })
     }
 
     async buddyAccept(args, user) {
@@ -84,8 +85,8 @@ export default class Buddy extends GamePlugin {
         let username
 
         if (requester) {
-            username = requester.username
-            requester.addBuddy(user.id, user.username, true)
+            username = requester.displayName || requester.username
+            requester.addBuddy(user.id, user.displayName || user.username, true)
 
         } else {
             username = await this.db.getUsername(args.id)
@@ -164,7 +165,7 @@ export default class Buddy extends GamePlugin {
 
         user.send('buddy_search_result', {
             id: found.id,
-            username: found.username
+            username: found.displayName || found.username
         })
     }
 

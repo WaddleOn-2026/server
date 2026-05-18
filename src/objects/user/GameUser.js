@@ -247,7 +247,7 @@ export default class GameUser extends User {
                         include: {
                             model: this.db.users,
                             as: 'user',
-                            attributes: ['username']
+                            attributes: ['username', 'displayName']
                         },
                         separate: true
                     },
@@ -257,7 +257,7 @@ export default class GameUser extends User {
                         include: {
                             model: this.db.users,
                             as: 'requester',
-                            attributes: ['username']
+                            attributes: ['username', 'displayName']
                         },
                         separate: true
                     },
@@ -267,7 +267,7 @@ export default class GameUser extends User {
                         include: {
                             model: this.db.users,
                             as: 'user',
-                            attributes: ['username']
+                            attributes: ['username', 'displayName']
                         },
                         separate: true
                     },
@@ -299,7 +299,7 @@ export default class GameUser extends User {
                         include: {
                             model: this.db.users,
                             as: 'user',
-                            attributes: ['username']
+                            attributes: ['username', 'displayName']
                         },
                         separate: true
                     },
@@ -321,7 +321,7 @@ export default class GameUser extends User {
             this.buddyRequests = user.buddyRequests.map(request => request.requesterId)
             this.buddyRequestDetails = user.buddyRequests.map(request => ({
                 id: request.requesterId,
-                username: request.requester?.username || ''
+                username: request.requester?.displayName || request.requester?.username || ''
             }))
             this.ignores = new IgnoreCollection(this, user.ignores)
             this.inventory = new InventoryCollection(this, user.inventory)
@@ -343,9 +343,10 @@ export default class GameUser extends User {
     }
 
     toJSON() {
-        return pick(this,
+        const data = pick(this,
             'id',
             'username',
+            'displayName',
             'joinTime',
             'agentStatus',
             'head',
@@ -363,6 +364,10 @@ export default class GameUser extends User {
             'y',
             'frame'
         )
+
+        data.displayName = data.displayName || data.username
+
+        return data
     }
 
 }

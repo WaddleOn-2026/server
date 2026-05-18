@@ -20,6 +20,10 @@ export default class Users extends BaseModel {
                     type: DataTypes.STRING(12),
                     allowNull: false
                 },
+                displayName: {
+                    type: DataTypes.STRING(12),
+                    allowNull: false
+                },
                 email: {
                     type: DataTypes.STRING(254),
                     allowNull: true

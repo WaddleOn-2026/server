@@ -15,7 +15,7 @@ export default class Waddle extends GamePlugin {
 
     getWaddles(args, user) {
         let waddles = Object.fromEntries(Object.values(user.room.waddles).map(waddle => {
-            let users = waddle.users.map(user => user ? user.username : null)
+            let users = waddle.users.map(user => user ? getDisplayName(user) : null)
 
             return [waddle.id, users]
         }))
@@ -41,4 +41,8 @@ export default class Waddle extends GamePlugin {
         }
     }
 
+}
+
+function getDisplayName(user) {
+    return user.displayName || user.username
 }

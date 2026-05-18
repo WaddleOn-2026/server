@@ -49,8 +49,8 @@ export default class Moderation extends GamePlugin {
             priority: highPriorityCategories.has(category) ? 'high' : 'normal',
             message: String(args.message || 'Player card report.').slice(0, 500),
             evidence: {
-                reporterUsername: user.username,
-                reportedUsername: reportedUser.username,
+                reporterUsername: user.displayName || user.username,
+                reportedUsername: reportedUser.displayName || reportedUser.username,
                 online: Boolean(onlineReportedUser)
             },
             roomId: onlineReportedUser?.room?.id || user.room?.id || null,
