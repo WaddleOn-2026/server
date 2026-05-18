@@ -20,11 +20,13 @@ export default class Actions extends GamePlugin {
             return
         }
 
-        if (!isInRange(args.x, 0, 1520)) {
+        const { width, height } = this.getRoomBounds(user)
+
+        if (!isInRange(args.x, 0, width)) {
             return
         }
 
-        if (!isInRange(args.y, 0, 960)) {
+        if (!isInRange(args.y, 0, height)) {
             return
         }
 
@@ -58,15 +60,24 @@ export default class Actions extends GamePlugin {
             return
         }
 
-        if (!isInRange(args.x, 0, 1520)) {
+        const { width, height } = this.getRoomBounds(user)
+
+        if (!isInRange(args.x, 0, width)) {
             return
         }
 
-        if (!isInRange(args.y, 0, 960)) {
+        if (!isInRange(args.y, 0, height)) {
             return
         }
 
         user.room.send(user, 'snowball', { id: user.id, x: args.x, y: args.y })
+    }
+
+    getRoomBounds(user) {
+        return {
+            width: user.room?.width ?? 1520,
+            height: user.room?.height ?? 960
+        }
     }
 
 }
