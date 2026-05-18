@@ -49,7 +49,7 @@ export default class GameAuth extends GamePlugin {
             return user.close()
         }
 
-        if (!user.emailVerified) {
+        if (this.config.account?.requireEmailVerification !== false && !user.emailVerified) {
             return user.close()
         }
 

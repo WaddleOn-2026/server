@@ -32,6 +32,9 @@
         "userEventsPerSecond": 10,
         "ipAddressHeader": false
     },
+    "account": {
+        "requireEmailVerification": true
+    },
     "worlds": {
         "Login": {
             "host": "localhost",

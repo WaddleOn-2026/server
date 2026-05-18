@@ -13,7 +13,8 @@ export default class Users extends BaseModel {
                 id: {
                     type: DataTypes.INTEGER(11),
                     allowNull: false,
-                    primaryKey: true
+                    primaryKey: true,
+                    autoIncrement: true
                 },
                 username: {
                     type: DataTypes.STRING(12),
