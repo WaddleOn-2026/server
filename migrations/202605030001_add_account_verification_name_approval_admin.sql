@@ -2,11 +2,6 @@ ALTER TABLE `users`
   ADD COLUMN `emailVerified` tinyint(1) NOT NULL DEFAULT 0 AFTER `permaBan`,
   ADD COLUMN `emailVerifiedAt` datetime DEFAULT NULL AFTER `emailVerified`;
 
-UPDATE `users`
-SET `emailVerified` = 1,
-    `emailVerifiedAt` = COALESCE(`joinTime`, CURRENT_TIMESTAMP)
-WHERE `emailVerified` = 0;
-
 CREATE TABLE IF NOT EXISTS `email_verification_tokens` (
   `id` bigint unsigned NOT NULL AUTO_INCREMENT,
   `userId` int(11) NOT NULL,
