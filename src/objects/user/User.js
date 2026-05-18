@@ -121,9 +121,10 @@ export default class User {
     }
 
     get anonymous() {
-        return pick(this,
+        const data = pick(this,
             'id',
             'username',
+            'displayName',
             'head',
             'face',
             'neck',
@@ -134,6 +135,10 @@ export default class User {
             'photo',
             'flag',
         )
+
+        data.displayName = data.displayName || data.username
+
+        return data
     }
 
 }

@@ -5,6 +5,7 @@ import { isNumber } from '@utils/validation'
 import { Op } from 'sequelize'
 
 import bcrypt from 'bcrypt'
+import crypto from 'crypto'
 import Validator from 'fastest-validator'
 
 
@@ -85,16 +86,11 @@ export default class Register extends Plugin {
             return this.responses.captcha
         }
 
-        let maybeUser = await this.db.users.findOne({
-            where: {
-                [Op.or]: [
-                    { username: args.username },
-                    { email: args.email }
-                ]
-            }
-        })
+        if (/^P\d{8}$/i.test(args.username)) {
+            return this.responses.userExists
+        }
 
-        if (maybeUser) {
+        if (await this.emailExists(args.email) || !await this.requestedUsernameAvailable(args.username)) {
             return this.responses.userExists
         }
 
@@ -127,21 +123,96 @@ export default class Register extends Plugin {
     async onRegisterSuccess(args, user) {
         let color = isNumber(args.color) && args.color <= 15 ? args.color : 1
         let password = await bcrypt.hash(args.password, this.config.crypto.rounds)
+        let temporaryDisplayName = await this.generateUnusedTemporaryUsername()
 
-        let emplaced = await user.emplace({
-            username: args.username,
-            email: args.email,
-            password: password,
-            color: color,
-            emailVerified: false,
-            emailVerifiedAt: null
+        let createdUser = await this.db.sequelize.transaction(async transaction => {
+            let created = await this.db.users.create({
+                username: args.username,
+                displayName: temporaryDisplayName,
+                email: args.email,
+                password: password,
+                color: color,
+                emailVerified: false,
+                emailVerifiedAt: null
+            }, { transaction })
+
+            await this.db.nameApprovalRequests.create({
+                userId: created.id,
+                requestedUsername: args.username,
+                status: 'pending'
+            }, { transaction })
+
+            return created
         })
 
-        if (emplaced) {
+        if (createdUser) {
+            Object.assign(user, createdUser.get({ plain: true }))
+            user.setPermissions()
+
             return await genSuccessResult(user, this.db, this.config)
         } else {
             return this.responses.genericError
         }
+    }
+
+    async emailExists(email) {
+        let existing = await this.db.users.findOne({
+            where: { email },
+            attributes: ['id']
+        })
+
+        return Boolean(existing)
+    }
+
+    async requestedUsernameAvailable(username) {
+        let existingUser = await this.db.users.findOne({
+            where: {
+                [Op.or]: [
+                    { username },
+                    { displayName: username }
+                ]
+            },
+            attributes: ['id']
+        })
+
+        if (existingUser) {
+            return false
+        }
+
+        let existingRequest = await this.db.nameApprovalRequests.findOne({
+            where: {
+                requestedUsername: username,
+                status: ['pending', 'approved']
+            },
+            attributes: ['id']
+        })
+
+        return !existingRequest
+    }
+
+    generateTemporaryUsername() {
+        return `P${crypto.randomInt(0, 100000000).toString().padStart(8, '0')}`
+    }
+
+    async generateUnusedTemporaryUsername() {
+        for (let attempts = 0; attempts < 50; attempts++) {
+            let username = this.generateTemporaryUsername()
+            let existing = await this.db.users.findOne({
+                where: {
+                    [Op.or]: [
+                        { username },
+                        { displayName: username }
+                    ]
+                },
+                attributes: ['id']
+            })
+
+            if (!existing) {
+                return username
+            }
+        }
+
+        throw new Error('Unable to generate a temporary penguin name.')
     }
 
 }

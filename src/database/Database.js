@@ -70,7 +70,12 @@ export default class Database {
         }
 
         return await this.findOne('users', {
-            where: { username: username }
+            where: {
+                [Sequelize.Op.or]: [
+                    { username: username },
+                    { displayName: username }
+                ]
+            }
         })
     }
 
@@ -87,11 +92,11 @@ export default class Database {
     async getUsername(userId) {
         return await this.findOne('users', {
             where: { id: userId },
-            attributes: ['username'],
+            attributes: ['username', 'displayName'],
             raw: true
 
         }, null, (result) => {
-            return result.username
+            return result.displayName || result.username
         })
     }
 
