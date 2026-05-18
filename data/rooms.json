@@ -5,7 +5,9 @@
         "member": 0,
         "maxUsers": 80,
         "game": 0,
-        "spawn": 1
+        "spawn": 1,
+        "width": 1800,
+        "height": 1300
     },
     {
         "id": 110,

@@ -203,10 +203,12 @@ export default class GameUser extends User {
 
         this.room.send(this, 'pet_start_walk', { userId: this.id, petId: pet.id }, [])
 
-        // Puffle visual is now handled in its own slot, separate from hand items.
-        const petItemId = pet.typeId + 750
-        this.puffle = petItemId
-        this.sendUpdatePlayer('puffle', petItemId)
+        if (pet.typeId >= 0 && pet.typeId <= 9) {
+            // Puffle visual is now handled in its own slot, separate from hand items.
+            const petItemId = pet.typeId + 750
+            this.puffle = petItemId
+            this.sendUpdatePlayer('puffle', petItemId)
+        }
     }
 
     stopWalkingPet() {
