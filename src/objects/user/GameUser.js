@@ -84,11 +84,14 @@ export default class GameUser extends User {
             return this.send('error', { error: 'Sorry this room is currently full' })
         }
 
-        if (!isInRange(x, 0, 1520)) {
+        const width = room.width ?? 1520
+        const height = room.height ?? 960
+
+        if (!isInRange(x, 0, width)) {
             x = 0
         }
 
-        if (!isInRange(y, 0, 960)) {
+        if (!isInRange(y, 0, height)) {
             y = 0
         }
 
