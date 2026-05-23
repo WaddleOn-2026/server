@@ -45,8 +45,12 @@ export default class Pet extends GamePlugin {
 
     petMove(args, user) {
         if (!hasProps(args, 'x', 'y')) return
-        if (!isInRange(args.x, 0, 1520)) return
-        if (!isInRange(args.y, 0, 960)) return
+
+        const width = user.room?.width ?? 1520
+        const height = user.room?.height ?? 960
+
+        if (!isInRange(args.x, 0, width)) return
+        if (!isInRange(args.y, 0, height)) return
 
         if (user.pets.includes(args.id)) {
             const pet = user.pets.get(args.id)
