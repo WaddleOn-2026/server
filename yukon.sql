@@ -91,7 +91,8 @@ CREATE TABLE `pets` (
   `energy` tinyint(3) NOT NULL DEFAULT 100,
   `health` tinyint(3) NOT NULL DEFAULT 100,
   `rest` tinyint(3) NOT NULL DEFAULT 100,
-  `feedPostcardId` int(11) DEFAULT NULL
+  `feedPostcardId` int(11) DEFAULT NULL,
+  `walking` tinyint(1) NOT NULL DEFAULT 0
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1 COMMENT='User pets';
 
 CREATE TABLE `postcards` (
@@ -122,6 +123,7 @@ CREATE TABLE `users` (
   `feet` int(11) NOT NULL DEFAULT 0,
   `color` int(11) NOT NULL DEFAULT 1,
   `photo` int(11) NOT NULL DEFAULT 0,
+  `puffle` int(11) NOT NULL DEFAULT 0,
   `flag` int(11) NOT NULL DEFAULT 0,
   `ninjaRank` tinyint(1) NOT NULL DEFAULT 0,
   `ninjaProgress` tinyint(3) NOT NULL DEFAULT 0,
