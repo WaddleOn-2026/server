@@ -1,62 +1,242 @@
 {
     "0": {
         "name": "Blue",
-        "cost": 800,
+        "cost": 400,
         "member": 0,
         "ranPostcard": 100
     },
     "1": {
         "name": "Pink",
-        "cost": 800,
+        "cost": 400,
         "member": 1,
         "ranPostcard": 101
     },
     "2": {
         "name": "Black",
-        "cost": 800,
+        "cost": 400,
         "member": 1,
         "ranPostcard": 102
     },
     "3": {
         "name": "Green",
-        "cost": 800,
+        "cost": 400,
         "member": 1,
         "ranPostcard": 103
     },
     "4": {
         "name": "Purple",
-        "cost": 800,
+        "cost": 400,
         "member": 1,
         "ranPostcard": 104
     },
     "5": {
         "name": "Red",
-        "cost": 800,
+        "cost": 400,
         "member": 0,
         "ranPostcard": 105
     },
     "6": {
         "name": "Yellow",
-        "cost": 800,
+        "cost": 400,
         "member": 1,
         "ranPostcard": 106
     },
     "7": {
         "name": "White",
-        "cost": 800,
+        "cost": 400,
         "member": 1,
         "ranPostcard": 169
     },
     "8": {
         "name": "Orange",
-        "cost": 800,
+        "cost": 400,
         "member": 1,
         "ranPostcard": 109
     },
     "9": {
         "name": "Brown",
-        "cost": 800,
+        "cost": 400,
         "member": 1,
         "ranPostcard": 185
+    },
+    "10": {
+        "name": "Rainbow",
+        "cost": 0,
+        "member": 1,
+        "ranPostcard": 100
+    },
+    "11": {
+        "name": "Gold",
+        "cost": 0,
+        "member": 1,
+        "ranPostcard": 100
+    },
+    "1000": {
+        "name": "Black T-Rex",
+        "cost": 0,
+        "member": 1,
+        "ranPostcard": 100
+    },
+    "1001": {
+        "name": "Purple T-Rex",
+        "cost": 0,
+        "member": 1,
+        "ranPostcard": 100
+    },
+    "1002": {
+        "name": "Red Triceratops",
+        "cost": 0,
+        "member": 1,
+        "ranPostcard": 100
+    },
+    "1003": {
+        "name": "Blue Triceratops",
+        "cost": 0,
+        "member": 1,
+        "ranPostcard": 100
+    },
+    "1004": {
+        "name": "Yellow Stegasaurus",
+        "cost": 0,
+        "member": 1,
+        "ranPostcard": 100
+    },
+    "1005": {
+        "name": "Pink Stegasaurus",
+        "cost": 0,
+        "member": 1,
+        "ranPostcard": 100
+    },
+    "1006": {
+        "name": "Blue Dog",
+        "cost": 0,
+        "member": 1,
+        "ranPostcard": 100
+    },
+    "1007": {
+        "name": "Orange Cat",
+        "cost": 0,
+        "member": 1,
+        "ranPostcard": 100
+    },
+    "1008": {
+        "name": "Green Raccoon",
+        "cost": 0,
+        "member": 1,
+        "ranPostcard": 100
+    },
+    "1009": {
+        "name": "Orange Raccoon",
+        "cost": 0,
+        "member": 1,
+        "ranPostcard": 100
+    },
+    "1010": {
+        "name": "Pink Raccoon",
+        "cost": 0,
+        "member": 1,
+        "ranPostcard": 100
+    },
+    "1011": {
+        "name": "Blue Raccoon",
+        "cost": 0,
+        "member": 1,
+        "ranPostcard": 100
+    },
+    "1012": {
+        "name": "Green Rabbit",
+        "cost": 0,
+        "member": 1,
+        "ranPostcard": 100
+    },
+    "1013": {
+        "name": "Pink Rabbit",
+        "cost": 0,
+        "member": 1,
+        "ranPostcard": 100
+    },
+    "1014": {
+        "name": "White Rabbit",
+        "cost": 0,
+        "member": 1,
+        "ranPostcard": 100
+    },
+    "1015": {
+        "name": "Red Rabbit",
+        "cost": 0,
+        "member": 1,
+        "ranPostcard": 100
+    },
+    "1016": {
+        "name": "Blue Deer",
+        "cost": 0,
+        "member": 1,
+        "ranPostcard": 100
+    },
+    "1017": {
+        "name": "Black Deer",
+        "cost": 0,
+        "member": 1,
+        "ranPostcard": 100
+    },
+    "1018": {
+        "name": "Red Deer",
+        "cost": 0,
+        "member": 1,
+        "ranPostcard": 100
+    },
+    "1019": {
+        "name": "Purple Deer",
+        "cost": 0,
+        "member": 1,
+        "ranPostcard": 100
+    },
+    "1020": {
+        "name": "Yellow Unicorn",
+        "cost": 0,
+        "member": 1,
+        "ranPostcard": 100
+    },
+    "1021": {
+        "name": "Snowman",
+        "cost": 0,
+        "member": 1,
+        "ranPostcard": 100
+    },
+    "1022": {
+        "name": "Ghost",
+        "cost": 0,
+        "member": 1,
+        "ranPostcard": 100
+    },
+    "1023": {
+        "name": "Crystal",
+        "cost": 0,
+        "member": 1,
+        "ranPostcard": 100
+    },
+    "1024": {
+        "name": "Green Alien",
+        "cost": 0,
+        "member": 1,
+        "ranPostcard": 100
+    },
+    "1025": {
+        "name": "Orange Alien",
+        "cost": 0,
+        "member": 1,
+        "ranPostcard": 100
+    },
+    "1026": {
+        "name": "Yellow Alien",
+        "cost": 0,
+        "member": 1,
+        "ranPostcard": 100
+    },
+    "1027": {
+        "name": "Purple Alien",
+        "cost": 0,
+        "member": 1,
+        "ranPostcard": 100
     }
 }
