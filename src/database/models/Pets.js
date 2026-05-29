@@ -11,7 +11,6 @@ export default class Pets extends BaseModel {
     x = 0
     y = 0
 
-    walking = false
 
     get hungry() {
         return this.energy < 10
@@ -67,6 +66,11 @@ export default class Pets extends BaseModel {
                     type: DataTypes.INTEGER(3),
                     allowNull: false,
                     defaultValue: 100
+                },
+                walking: {
+                    type: DataTypes.BOOLEAN,
+                    allowNull: false,
+                    defaultValue: false
                 },
                 feedPostcardId: {
                     type: DataTypes.INTEGER(11),
