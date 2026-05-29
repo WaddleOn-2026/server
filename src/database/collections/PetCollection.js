@@ -48,7 +48,8 @@ export default class PetCollection extends Collection {
             this.addModel(model)
 
             this.user.updateCoins(-pet.cost)
-            this.user.send('adopt_pet', { id: model.id, coins: this.user.coins })
+            this.user.send('adopt_pet', { id: model.id, typeId: typeId, coins: this.user.coins })
+            this.user.room.send(this.user, 'adopt_pet_anim', { userId: this.user.id, id: model.id, typeId: typeId })
             this.user.addSystemMail(adoptPostcard, name)
 
         } catch (error) {
