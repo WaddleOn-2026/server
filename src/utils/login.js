@@ -68,13 +68,50 @@ export async function genSuccessResult(user, db, config) {
     // All validation passed
     await user.update({ loginKey })
 
+    // Functions to get the friend online icon on servers
+    const models = await db.buddies.findAll({
+        where: { userId: user.id },
+        include: { model: db.users, as: 'user', attributes: ['username'] }
+    })
+
+    let buddies = models.map(m => ({
+        id: m.buddyId,
+        username: m.user.username,
+        online: false
+    }))
+
+    // Lazy require registry to avoid dependency cycles
+    const registry = require('../handlers/HandlerRegistry')
+    let handlers = registry.getHandlers() || {}
+
+    const onlineIdToServer = {}
+    for (const [hid, h] of Object.entries(handlers)) {
+        if (!h || !h.usersById) continue
+        
+        for (const idStr of Object.keys(h.usersById)) {
+            const id = Number(idStr)
+            if (!Number.isFinite(id)) continue
+            onlineIdToServer[id] = hid
+        }
+    }
+
+    const buddyServers = {}
+
+    for (const buddy of buddies) {
+        if (!buddy || !buddy.id) continue
+
+        const foundServer = onlineIdToServer[buddy.id] || null
+        if (foundServer) buddyServers[foundServer] = (buddyServers[foundServer] || 0) + 1
+    }
+
     return {
         success: true,
         username: user.username,
         displayName: user.displayName || user.username,
         key: randomKey,
         populations: populations,
-        buddyRequests: user.buddyRequestDetails || []
+        buddyRequests: user.buddyRequestDetails || [],
+        buddyServers: buddyServers,
     }
 }
 
