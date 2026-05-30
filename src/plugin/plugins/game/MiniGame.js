@@ -6,21 +6,7 @@ import { v4 as uuid } from 'uuid'
 
 
 const defaultPayoutLimit = 1000
-const minimumGameTime = 5000
-
-const payoutLimits = {
-    900: 1000, // Astro Barrier
-    901: 1000, // Bean Counters
-    902: 1000, // Puffle Roundup
-    903: 1000, // Hydro Hopper
-    904: 1000, // Ice Fishing
-    905: 1000, // Cart Surfer
-    906: 1000, // Jet Pack Adventure
-    909: 1000, // Thin Ice
-    910: 1500, // Pizzatron
-    912: 2000, // Catchin' Waves
-    916: 1000 // Aqua Grabber
-}
+const defaultMinimumGameTime = 5000
 
 const serverAuthoritativeGames = new Set([
     951, // Sensei
@@ -61,8 +47,8 @@ export default class Minigame extends GamePlugin {
         }
     }
 
-    gameStart(args, user) {
-        const validation = this.validateGameStart(args, user)
+    async gameStart(args, user) {
+        const validation = await this.validateGameStart(args, user)
 
         if (!validation.accepted) {
             this.handler.antiCheat.report(user, validation.ruleKey, validation.metadata, {
@@ -80,7 +66,7 @@ export default class Minigame extends GamePlugin {
         })
     }
 
-    gameOver(args, user) {
+    async gameOver(args, user) {
         const attemptedPayout = this.normalizeCoins(args?.coins)
         if (!attemptedPayout.reason && attemptedPayout.coins === 0) {
             if (user.gameSession) {
@@ -91,7 +77,7 @@ export default class Minigame extends GamePlugin {
             return
         }
 
-        const payout = this.validatePayout(args, user)
+        const payout = await this.validatePayout(args, user)
 
         if (!payout.accepted) {
             this.handler.antiCheat.report(user, payout.ruleKey, payout.metadata, {
@@ -101,10 +87,13 @@ export default class Minigame extends GamePlugin {
         }
 
         payout.session.paid = true
-        user.updateCoins(payout.coins, true)
+        user.updateCoins(payout.coins, true, {
+            source: `minigame:${user.room?.id ?? 'unknown'}`,
+            action: 'game_over'
+        })
     }
 
-    validateGameStart(args, user) {
+    async validateGameStart(args, user) {
         const roomId = args?.roomId
         const room = user.room
 
@@ -117,7 +106,7 @@ export default class Minigame extends GamePlugin {
             })
         }
 
-        if (serverAuthoritativeGames.has(roomId)) {
+        if ((await this.getServerAuthoritativeRoomIds()).has(roomId)) {
             return this.rejectPayout('coin_server_authoritative_game', args, user, {
                 roomId: roomId
             })
@@ -129,10 +118,45 @@ export default class Minigame extends GamePlugin {
         }
     }
 
-    validatePayout(args, user) {
+    async getServerAuthoritativeRoomIds() {
+        const rule = await this.handler.antiCheat.getRule('coin_server_authoritative_game')
+        const config = this.handler.antiCheat.parseConfig(rule?.config)
+        const roomIds = config?.authoritativeRoomIds
+
+        if (Array.isArray(roomIds) && roomIds.length) {
+            return new Set(
+                roomIds
+                    .map(roomId => Number(roomId))
+                    .filter(Number.isFinite)
+                    .map(roomId => Math.trunc(roomId))
+            )
+        }
+
+        return serverAuthoritativeGames
+    }
+
+    async getMinimumGameTime() {
+        const rule = await this.handler.antiCheat.getRule('coin_payout_too_fast')
+        const config = this.handler.antiCheat.parseConfig(rule?.config)
+        const value = Number(config?.minimumGameTimeMs)
+
+        return Number.isFinite(value) && value >= 0 ? value : defaultMinimumGameTime
+    }
+
+    async getPayoutLimit() {
+        const rule = await this.handler.antiCheat.getRule('coin_payout_too_high')
+        const config = this.handler.antiCheat.parseConfig(rule?.config)
+        const value = Number(config?.payoutLimit ?? config?.defaultPayoutLimit)
+
+        return Number.isFinite(value) && value >= 0
+            ? Math.trunc(value)
+            : defaultPayoutLimit
+    }
+
+    async validatePayout(args, user) {
         const roomId = user.room?.id ?? null
 
-        if (serverAuthoritativeGames.has(roomId)) {
+        if ((await this.getServerAuthoritativeRoomIds()).has(roomId)) {
             return this.rejectPayout('coin_server_authoritative_game', args, user, {
                 roomId: roomId
             })
@@ -170,6 +194,7 @@ export default class Minigame extends GamePlugin {
         }
 
         const sessionDuration = Date.now() - session.startedAt
+        const minimumGameTime = await this.getMinimumGameTime()
 
         if (sessionDuration < minimumGameTime) {
             return this.rejectPayout('coin_payout_too_fast', args, user, {
@@ -180,7 +205,7 @@ export default class Minigame extends GamePlugin {
         }
 
         const payout = this.normalizeCoins(args?.coins)
-        const limit = payoutLimits[roomId] ?? defaultPayoutLimit
+        const limit = await this.getPayoutLimit()
 
         if (payout.reason) {
             return this.rejectPayout(payout.reason, args, user, {

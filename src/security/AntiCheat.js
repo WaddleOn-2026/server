@@ -12,12 +12,14 @@ const fallbackRules = {
     coin_payout_too_high: {
         severity: 'high',
         strikePoints: 1,
-        description: 'Client sent a game_over payout above the allowed room cap.'
+        description: 'Client sent a game_over payout above the allowed cap.',
+        config: { payoutLimit: 1000 }
     },
     coin_payout_too_fast: {
         severity: 'medium',
         strikePoints: 1,
-        description: 'Client sent game_over too soon after starting a Flash game session.'
+        description: 'Client sent game_over too soon after starting a Flash game session.',
+        config: { minimumGameTimeMs: 5000 }
     },
     coin_duplicate_game_over: {
         severity: 'medium',
@@ -43,8 +45,19 @@ const fallbackRules = {
         severity: 'high',
         strikePoints: 1,
         description: 'Client sent game_over for a server-authoritative game.'
+    },
+    coin_critical_balance_jump: {
+        enabled: true,
+        severity: 'medium',
+        strikePoints: 1,
+        detectOnly: true,
+        description: 'A player coin balance increased by a critical amount in a single update.',
+        config: { criticalGain: 4000 }
     }
 }
+
+
+const defaultCriticalCoinGain = 4000
 
 
 export default class AntiCheat {
@@ -59,6 +72,70 @@ export default class AntiCheat {
         this.writeReport(user, ruleKey, metadata, options).catch(error => {
             this.handler.error(error)
         })
+    }
+
+    reportCriticalCoinGain(user, details = {}) {
+        this.evaluateCriticalCoinGain(user, details).catch(error => {
+            this.handler.error(error)
+        })
+    }
+
+    async evaluateCriticalCoinGain(user, details) {
+        const ruleKey = 'coin_critical_balance_jump'
+        const rule = await this.getRule(ruleKey)
+
+        if (!rule.enabled) {
+            return
+        }
+
+        const threshold = this.resolveCriticalCoinThreshold(rule, details.fallbackThreshold)
+        const gain = Number(details.gain) || 0
+
+        if (gain < threshold) {
+            return
+        }
+
+        await this.writeReport(user, ruleKey, {
+            previousCoins: details.previousCoins,
+            currentCoins: details.currentCoins,
+            gain: gain,
+            threshold: threshold,
+            source: details.source ?? 'unknown',
+            roomId: details.roomId ?? user?.room?.id ?? null
+        }, {
+            action: details.action ?? 'update_coins'
+        })
+    }
+
+    resolveCriticalCoinThreshold(rule, fallback) {
+        const config = this.parseConfig(rule?.config)
+        const candidates = [config?.criticalGain, fallback, defaultCriticalCoinGain]
+
+        for (const candidate of candidates) {
+            const value = Number(candidate)
+
+            if (Number.isFinite(value) && value > 0) {
+                return value
+            }
+        }
+
+        return defaultCriticalCoinGain
+    }
+
+    parseConfig(config) {
+        if (!config) {
+            return {}
+        }
+
+        if (typeof config === 'string') {
+            try {
+                return JSON.parse(config)
+            } catch {
+                return {}
+            }
+        }
+
+        return config
     }
 
     async writeReport(user, ruleKey, metadata, options) {
@@ -95,6 +172,15 @@ export default class AntiCheat {
                 reason: options.reason ?? rule.description ?? ruleKey
             })
         }
+    }
+
+    invalidateRule(ruleKey = null) {
+        if (ruleKey) {
+            this.rules.delete(ruleKey)
+            return
+        }
+
+        this.rules.clear()
     }
 
     async getRule(ruleKey) {
