@@ -14,7 +14,6 @@ const reportCategories = [
 
 const highPriorityCategories = new Set(['cheating', 'bad_penguin_name', 'personal_information'])
 
-
 export default class Moderation extends GamePlugin {
 
     constructor(handler) {

@@ -195,35 +195,37 @@ export default class GameUser extends User {
 
     async startWalkingPet(petId) {
         if (!this.pets.includes(petId)) return
-        if (this.walkingPet) this.stopWalkingPet()
+        if (this.walkingPet) await this.stopWalkingPet()
 
         const pet = this.pets.get(petId)
 
         if (pet.rest < 20 || pet.energy < 40) return
 
         pet.walking = true
+        await this.db.pets.update({ walking: true }, { where: { id: pet.id } })
+
         this.walkingPet = pet
 
         this.room.send(this, 'pet_start_walk', { userId: this.id, petId: pet.id }, [])
 
-        if (pet.typeId >= 0 && pet.typeId <= 9) {
-            // Puffle visual is now handled in its own slot, separate from hand items.
-            const petItemId = pet.typeId + 750
-            this.puffle = petItemId
-            this.sendUpdatePlayer('puffle', petItemId)
-        }
+        // classic puffles use offset + 750, news like cats and dogs use their original ID
+        const petItemId = pet.typeId < 100 ? pet.typeId + 750 : pet.typeId
+        this.setItem('puffle', petItemId)
     }
 
-    stopWalkingPet() {
+    async stopWalkingPet() {
         if (this.walkingPet) {
             this.room.send(this, 'pet_stop_walk', { userId: this.id, petId: this.walkingPet.id }, [])
-
-            this.walkingPet.walking = false
-            this.walkingPet = null
-
-            this.puffle = 0
-            this.sendUpdatePlayer('puffle', 0)
         }
+
+        for (const pet of Object.values(this.pets.collection)) {
+            pet.walking = false
+        }
+
+        this.walkingPet = null
+        await this.db.pets.update({ walking: false }, { where: { userId: this.id } })
+
+        this.setItem('puffle', 0)
     }
 
     async load(username) {
@@ -333,6 +335,15 @@ export default class GameUser extends User {
             this.cards = new CardCollection(this, user.cards)
             this.postcards = new PostcardCollection(this, user.postcards)
             this.pets = new PetCollection(this, user.pets)
+
+            const walking = user.pets.find(pet => pet.walking)
+            if (walking) {
+                this.walkingPet = this.pets.get(walking.id)
+                // classic puffles use offset + 750, news like cats and dogs use their original ID
+                this.puffle = this.walkingPet.typeId < 100 ? this.walkingPet.typeId + 750 : this.walkingPet.typeId
+            } else {
+                this.puffle = 0
+            }
 
             this.setPermissions()
 

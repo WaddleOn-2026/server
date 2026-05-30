@@ -110,6 +110,11 @@ export default class Users extends BaseModel {
                     allowNull: false,
                     defaultValue: 0
                 },
+                puffle: {
+                    type: DataTypes.INTEGER(11),
+                    allowNull: false,
+                    defaultValue: 0
+                },
                 ninjaRank: {
                     type: DataTypes.INTEGER(1),
                     allowNull: false,
@@ -199,6 +204,7 @@ export default class Users extends BaseModel {
         return pick(this,
             'id',
             'username',
+            'puffle',
             'head',
             'face',
             'neck',

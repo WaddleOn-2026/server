@@ -130,6 +130,7 @@ export default class User {
             'neck',
             'body',
             'hand',
+            'puffle',
             'feet',
             'color',
             'photo',
