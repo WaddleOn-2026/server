@@ -67,6 +67,7 @@ CALL cpi_add_column_if_missing('users', 'emailVerifiedAt', 'ALTER TABLE `users` 
 CALL cpi_add_column_if_missing('users', 'ninjaRank', 'ALTER TABLE `users` ADD COLUMN `ninjaRank` tinyint(1) NOT NULL DEFAULT 0 AFTER `flag`');
 CALL cpi_add_column_if_missing('users', 'ninjaProgress', 'ALTER TABLE `users` ADD COLUMN `ninjaProgress` tinyint NOT NULL DEFAULT 0 AFTER `ninjaRank`');
 CALL cpi_add_column_if_missing('users', 'agentStatus', 'ALTER TABLE `users` ADD COLUMN `agentStatus` tinyint(1) NOT NULL DEFAULT 0 AFTER `ninjaProgress`');
+CALL cpi_add_column_if_missing('users', 'puffle', 'ALTER TABLE `users` ADD COLUMN `puffle` int(11) NOT NULL DEFAULT 0 AFTER `agentStatus`');
 
 CREATE TABLE IF NOT EXISTS `buddies_request` (
   `userId` int(11) NOT NULL,
