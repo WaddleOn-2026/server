@@ -46,20 +46,48 @@ export default class Collection {
         this.collection[model[this.indexKey]] = model
     }
 
-    remove(key) {
-        if (this.includes(key)) {
-            this.collection[key].destroy()
-
-            delete this.collection[key]
+    findKey(key) {
+        if (key in this.collection) {
+            return key
         }
+
+        const asString = String(key)
+
+        if (asString in this.collection) {
+            return asString
+        }
+
+        const asNumber = Number(key)
+
+        if (Number.isFinite(asNumber) && asNumber in this.collection) {
+            return asNumber
+        }
+
+        return null
+    }
+
+    remove(key, options = {}) {
+        const resolved = this.findKey(key)
+
+        if (!resolved) {
+            return
+        }
+
+        if (!options.memoryOnly) {
+            this.collection[resolved].destroy()
+        }
+
+        delete this.collection[resolved]
     }
 
     includes(key) {
-        return key in this.collection
+        return this.findKey(key) !== null
     }
 
     get(key) {
-        return this.includes(key) ? this.collection[key] : null
+        const resolved = this.findKey(key)
+
+        return resolved ? this.collection[resolved] : null
     }
 
     toJSON() {

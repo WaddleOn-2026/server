@@ -40,7 +40,20 @@ export default class Server {
     }
 
     httpServer() {
-        return require('http').createServer()
+        const server = require('http').createServer()
+
+        server.on('request', (request, response) => this.onHttpRequest(request, response))
+
+        return server
+    }
+
+    onHttpRequest(request, response) {
+        if (typeof this.handler.handleInternalHttp === 'function') {
+            return this.handler.handleInternalHttp(request, response)
+        }
+
+        response.writeHead(404)
+        response.end()
     }
 
     httpsServer(ssl) {

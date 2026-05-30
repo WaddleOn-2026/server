@@ -10,6 +10,7 @@ import AntiCheat from '@security/AntiCheat'
 import { formatBanMessage } from '@utils/ban'
 
 import data from '@data/data'
+import { isInternalTokenValid, readJsonBody, sendJson } from '@utils/internalHttp'
 
 import { Op } from 'sequelize'
 
@@ -204,6 +205,117 @@ export default class GameHandler extends BaseHandler {
 
     updateWorldPopulation() {
         this.db.worlds.update({ population: this.population }, { where: { id: this.id }})
+    }
+
+    async handleInternalHttp(request, response) {
+        const url = request.url?.split('?')[0] || ''
+
+        if (request.method !== 'POST') {
+            sendJson(response, 404, { success: false, error: 'Not found.' })
+            return
+        }
+
+        const internalToken = process.env.INTERNAL_API_TOKEN || this.config.internalApi?.token
+
+        if (!isInternalTokenValid(request, internalToken)) {
+            sendJson(response, 401, { success: false, error: 'Internal API token required.' })
+            return
+        }
+
+        try {
+            const body = await readJsonBody(request)
+
+            if (url === '/internal/anti-cheat/rules/invalidate') {
+                this.antiCheat.invalidateRule(body?.ruleKey || null)
+                sendJson(response, 200, { success: true })
+                return
+            }
+
+            const inventoryMatch = /^\/internal\/users\/(\d+)\/inventory\/?$/.exec(url)
+            const coinsMatch = /^\/internal\/users\/(\d+)\/coins\/?$/.exec(url)
+            const match = inventoryMatch || coinsMatch
+
+            if (!match) {
+                sendJson(response, 404, { success: false, error: 'Not found.' })
+                return
+            }
+
+            const userId = Number(match[1])
+            const result = coinsMatch
+                ? this.applyAdminCoinsSync(userId, body)
+                : await this.applyAdminInventoryChange(userId, body)
+
+            sendJson(response, result.applied ? 200 : 404, {
+                success: result.applied,
+                ...result
+            })
+        } catch (error) {
+            this.error(error)
+            sendJson(response, 400, { success: false, error: 'Invalid request body.' })
+        }
+    }
+
+    applyAdminCoinsSync(userId, body = {}) {
+        const user = this.usersById[userId]
+        const coins = Number(body.coins)
+
+        if (!user || !Number.isFinite(coins)) {
+            return { applied: false, reason: 'user_offline_or_invalid_coins' }
+        }
+
+        const synced = Math.max(0, Math.min(1000000000, Math.trunc(coins)))
+
+        user.coins = synced
+        user.send('sync_coins', { coins: synced })
+
+        return { applied: true, coins: synced }
+    }
+
+    async applyAdminInventoryChange(userId, body = {}) {
+        const user = this.usersById[userId]
+        const itemId = Number.parseInt(body.itemId, 10)
+        const action = String(body.action || '').toLowerCase()
+
+        if (!user || !Number.isFinite(itemId) || itemId < 1) {
+            return { applied: false, reason: 'user_offline_or_invalid_item' }
+        }
+
+        const item = this.crumbs.items[itemId]
+
+        if (!item || item.type === 10) {
+            return { applied: false, reason: 'unknown_item' }
+        }
+
+        const slot = this.db.slots[item.type - 1]
+
+        if (action === 'add') {
+            if (!user.inventory.includes(itemId)) {
+                user.inventory.add(itemId)
+            }
+
+            user.send('add_item', {
+                item: itemId,
+                name: body.name || item.name,
+                slot: slot,
+                coins: user.coins,
+                silent: true
+            })
+
+            return { applied: true, action: 'add', itemId, slot }
+        }
+
+        if (action === 'remove') {
+            const inventory = await user.refreshInventoryFromDatabase()
+
+            await user.sanitizeEquippedItems({ broadcast: true })
+
+            user.send('sync_inventory', { inventory, removed: itemId })
+            user.send('remove_inventory_item', { item: itemId, slot })
+
+            return { applied: true, action: 'remove', itemId, slot }
+        }
+
+        return { applied: false, reason: 'invalid_action' }
     }
 
 }

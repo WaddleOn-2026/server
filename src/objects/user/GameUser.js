@@ -19,6 +19,7 @@ import { Op } from 'sequelize'
 
 
 const maxCoins = 1000000000
+const defaultCriticalCoinGain = 4000
 
 
 export default class GameUser extends User {
@@ -161,18 +162,101 @@ export default class GameUser extends User {
         this.buddyRequestDetails = this.buddyRequestDetails.filter(request => request.id != id)
     }
 
-    updateCoins(coins, gameOver = false) {
-        coins = this.normalizeCoinDelta(coins)
+    async updateCoins(coins, gameOver = false, options = {}) {
+        const delta = this.normalizeCoinDelta(coins)
 
-        if (coins !== null) {
-            coins = Math.max(Math.min(maxCoins, this.coins + coins), 0)
+        if (delta !== null) {
+            // Always recompute from the latest persisted balance so that
+            // external changes (e.g. an admin editing coins while the player
+            // is online) are not overwritten by a stale in-memory value.
+            const current = await this.getPersistedCoins()
+            const updated = Math.max(Math.min(maxCoins, current + delta), 0)
 
-            this.update({ coins: coins })
+            await this.update({ coins: updated })
+
+            this.detectCriticalCoinGain(current, updated, options)
         }
 
         if (gameOver) {
             this.send('game_over', { coins: this.coins })
         }
+
+        return this.coins
+    }
+
+    detectCriticalCoinGain(previous, current, options = {}) {
+        const antiCheat = this.handler?.antiCheat
+
+        if (!antiCheat) {
+            return
+        }
+
+        const gain = current - previous
+
+        if (gain <= 0) {
+            return
+        }
+
+        antiCheat.reportCriticalCoinGain(this, {
+            previousCoins: previous,
+            currentCoins: current,
+            gain: gain,
+            fallbackThreshold: defaultCriticalCoinGain,
+            source: options.source ?? 'unknown',
+            action: options.action ?? 'update_coins',
+            roomId: this.room?.id ?? null
+        })
+    }
+
+    async refreshInventoryFromDatabase() {
+        return this.inventory.syncFromDatabase()
+    }
+
+    async sanitizeEquippedItems({ broadcast = false } = {}) {
+        const updates = {}
+
+        for (const slot of this.db.slots) {
+            const equipped = Number(this[slot]) || 0
+
+            if (!equipped || this.inventory.includes(equipped)) {
+                continue
+            }
+
+            this[slot] = 0
+            updates[slot] = 0
+        }
+
+        if (!Object.keys(updates).length) {
+            return updates
+        }
+
+        await this.update(updates)
+
+        if (broadcast && this.room) {
+            for (const slot of Object.keys(updates)) {
+                this.sendUpdatePlayer(slot, 0)
+            }
+        }
+
+        return updates
+    }
+
+    async getPersistedCoins() {
+        const record = await this.db.findOne('users', {
+            where: { id: this.id },
+            attributes: ['coins'],
+            raw: true
+        })
+
+        const persisted = Number(record?.coins)
+
+        if (Number.isFinite(persisted)) {
+            // Keep the in-memory value in sync with the database.
+            this.coins = persisted
+            return persisted
+        }
+
+        return Number(this.coins) || 0
     }
 
     normalizeCoinDelta(coins) {
@@ -346,6 +430,7 @@ export default class GameUser extends User {
             }
 
             this.setPermissions()
+            await this.sanitizeEquippedItems()
 
             return true
 
