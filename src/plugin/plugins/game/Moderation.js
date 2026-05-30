@@ -1,4 +1,5 @@
 import GamePlugin from '@plugin/GamePlugin'
+import { Op } from 'sequelize'
 
 const reportCategories = [
     'bad_language',
@@ -92,22 +93,32 @@ export default class Moderation extends GamePlugin {
         let recipientRank = await this.getRecipientRank(recipient, args.id)
 
         if (recipientRank < user.rank) {
-            await this.applyBan(user, args.id)
+            const hours = normalizeBanHours(args.hours)
+            const message = String(args.message || '').trim().slice(0, 60)
 
-            recipient.close()
+            const appliedBan = await this.applyBan(user, args.id, hours, message)
+            this.handler.disconnectBannedUser(recipient, appliedBan)
         }
     }
 
     async applyBan(moderator, id, hours = 24, message = '') {
-        let expires = Date.now() + (hours * 60 * 60 * 1000)
-
         let banCount = await this.db.getBanCount(id)
         // 5th ban is a permanent ban
-        if (banCount >= 4) {
-            this.db.users.update({ permaBan: true }, { where: { id: id }})
-        }
+        const permanent = banCount >= 4
+        const expires = permanent
+            // Keep the sentinel within MySQL TIMESTAMP's supported range.
+            ? new Date('2038-01-01T00:00:00.000Z')
+            : new Date(Date.now() + (hours * 60 * 60 * 1000))
 
-        this.db.bans.create({ userId: id, expires: expires, moderatorId: moderator.data.id, message: message })
+        const now = new Date()
+        await this.db.bans.update(
+            { expires: now },
+            { where: { userId: id, expires: { [Op.gt]: now } } }
+        )
+        await this.db.bans.create({ userId: id, expires, moderatorId: moderator.id, message })
+        await this.db.users.update({ permaBan: permanent }, { where: { id }})
+
+        return { permanent, hours, message }
     }
 
     async getRecipientRank(recipient, id) {
@@ -122,4 +133,14 @@ function normalizeCategory(category) {
     const normalized = String(category || 'other').toLowerCase()
 
     return reportCategories.includes(normalized) ? normalized : 'other'
+}
+
+function normalizeBanHours(hours) {
+    const parsed = Number.parseInt(hours, 10)
+
+    if (!Number.isFinite(parsed) || parsed < 1) {
+        return 24
+    }
+
+    return Math.min(parsed, 168)
 }

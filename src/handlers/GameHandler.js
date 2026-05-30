@@ -7,8 +7,11 @@ import TableFactory from '@objects/room/table/TableFactory'
 import Waddle from '@objects/room/waddle/Waddle'
 
 import AntiCheat from '@security/AntiCheat'
+import { formatBanMessage } from '@utils/ban'
 
 import data from '@data/data'
+
+import { Op } from 'sequelize'
 
 
 export default class GameHandler extends BaseHandler {
@@ -39,6 +42,8 @@ export default class GameHandler extends BaseHandler {
         this.startPlugins('/game')
 
         this.updateWorldPopulation()
+        this.banCheckTimer = setInterval(() => this.disconnectNewlyBannedUsers(), 1000)
+        this.banCheckTimer.unref()
     }
 
     setRooms() {
@@ -85,6 +90,55 @@ export default class GameHandler extends BaseHandler {
         }
 
         this.db.recordPlayerLog(user, message.action, sanitizePlayerLogDetails(message.args))
+    }
+
+    async disconnectNewlyBannedUsers() {
+        const onlineIds = Object.keys(this.usersById).map(Number).filter(Number.isInteger)
+        if (!onlineIds.length) {
+            return
+        }
+
+        try {
+            const users = await this.db.users.findAll({
+                where: { id: { [Op.in]: onlineIds } },
+                attributes: ['id', 'permaBan'],
+                include: [{
+                    model: this.db.bans,
+                    as: 'ban',
+                    where: { expires: { [Op.gt]: Date.now() } },
+                    required: false
+                }]
+            })
+
+            for (const model of users) {
+                const bannedUser = model.get ? model.get({ plain: true }) : model
+                if (!bannedUser.permaBan && !bannedUser.ban) {
+                    continue
+                }
+
+                const hours = bannedUser.ban
+                    ? Math.max(1, Math.ceil((new Date(bannedUser.ban.expires).getTime() - Date.now()) / 60 / 60 / 1000))
+                    : null
+
+                this.disconnectBannedUser(this.usersById[bannedUser.id], {
+                    permanent: Boolean(bannedUser.permaBan),
+                    hours,
+                    message: bannedUser.ban?.message
+                })
+            }
+        } catch (error) {
+            this.error(error)
+        }
+    }
+
+    disconnectBannedUser(user, ban) {
+        if (!user || user.pendingModerationDisconnect) {
+            return
+        }
+
+        user.pendingModerationDisconnect = true
+        user.send('moderation_disconnect', { message: formatBanMessage(ban) })
+        setTimeout(() => user.close(), 100)
     }
 
     close(user) {

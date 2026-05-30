@@ -1,6 +1,7 @@
 import Plugin from '@plugin/Plugin'
 
 import { createLoginValidationSchema, genSuccessResult } from '@utils/login'
+import { formatBanMessage } from '@utils/ban'
 import { hasProps, isLength, isString } from '@utils/validation'
 
 import bcrypt from 'bcrypt'
@@ -27,10 +28,6 @@ export default class Login extends Plugin {
             wrongPassword: {
                 success: false,
                 message: 'Incorrect password. NOTE: Passwords are CaSe SeNsiTIVE'
-            },
-            permaBan: {
-                success: false,
-                message: 'Banned:\nYou are banned forever'
             },
             emailNotVerified: {
                 success: false,
@@ -152,17 +149,20 @@ export default class Login extends Plugin {
 
     checkBanned(user) {
         if (user.permaBan) {
-            return this.responses.permaBan
+            return {
+                success: false,
+                message: formatBanMessage({ permanent: true, message: user.ban?.message })
+            }
         }
 
         if (!user.ban) {
             return
         }
 
-        let hours = Math.round((user.ban.expires - Date.now()) / 60 / 60 / 1000)
+        let hours = Math.max(1, Math.ceil((user.ban.expires - Date.now()) / 60 / 60 / 1000))
         return {
             success: false,
-            message: `Banned:\nYou are banned for the next ${hours} hours`
+            message: formatBanMessage({ hours, message: user.ban.message })
         }
     }
 
