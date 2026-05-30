@@ -1,5 +1,6 @@
 import GamePlugin from '@plugin/GamePlugin'
 
+import { filterChatMessage } from '@utils/profanity'
 import { hasProps, isNumber, isString, isLength } from '@utils/validation'
 
 
@@ -57,7 +58,11 @@ export default class Chat extends GamePlugin {
             return
         }
 
-        user.room.send(user, 'send_message', { id: user.id, message: args.message }, [user], true)
+        args.message = filterChatMessage(args.message)
+
+        this.db.recordChatMessage(user, args.message, 'chat')
+
+        user.room.send(user, 'send_message', { id: user.id, message: args.message }, [], true)
     }
 
     sendSafe(args, user) {
