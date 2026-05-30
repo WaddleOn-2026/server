@@ -1,74 +1,59 @@
+-- Club Penguin Infinite — full schema migration (run this file once on deploy)
+-- Compatible with HeidiSQL, phpMyAdmin, DBeaver, and mysql CLI (no DELIMITER required)
+
 CREATE TABLE IF NOT EXISTS `schema_migrations` (
   `id` varchar(255) NOT NULL,
   `appliedAt` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-DROP PROCEDURE IF EXISTS cpi_add_column_if_missing;
-DROP PROCEDURE IF EXISTS cpi_add_index_if_missing;
+SET @cpi_exists = (SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'users' AND COLUMN_NAME = 'displayName');
+SET @cpi_sql = IF(@cpi_exists = 0, 'ALTER TABLE `users` ADD COLUMN `displayName` varchar(12) NOT NULL DEFAULT '''' AFTER `username`', 'SELECT 1');
+PREPARE cpi_stmt FROM @cpi_sql;
+EXECUTE cpi_stmt;
+DEALLOCATE PREPARE cpi_stmt;
 
-DELIMITER //
+SET @cpi_exists = (SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'users' AND COLUMN_NAME = 'emailVerified');
+SET @cpi_sql = IF(@cpi_exists = 0, 'ALTER TABLE `users` ADD COLUMN `emailVerified` tinyint(1) NOT NULL DEFAULT 0 AFTER `permaBan`', 'SELECT 1');
+PREPARE cpi_stmt FROM @cpi_sql;
+EXECUTE cpi_stmt;
+DEALLOCATE PREPARE cpi_stmt;
 
-CREATE PROCEDURE cpi_add_column_if_missing(
-  IN table_name varchar(64),
-  IN column_name varchar(64),
-  IN alter_sql text
-)
-BEGIN
-  IF EXISTS (
-    SELECT 1
-    FROM INFORMATION_SCHEMA.TABLES
-    WHERE TABLE_SCHEMA = DATABASE()
-      AND TABLE_NAME = table_name
-  ) AND NOT EXISTS (
-    SELECT 1
-    FROM INFORMATION_SCHEMA.COLUMNS
-    WHERE TABLE_SCHEMA = DATABASE()
-      AND TABLE_NAME = table_name
-      AND COLUMN_NAME = column_name
-  ) THEN
-    SET @cpi_sql = alter_sql;
-    PREPARE cpi_stmt FROM @cpi_sql;
-    EXECUTE cpi_stmt;
-    DEALLOCATE PREPARE cpi_stmt;
-  END IF;
-END//
+SET @cpi_exists = (SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'users' AND COLUMN_NAME = 'emailVerifiedAt');
+SET @cpi_sql = IF(@cpi_exists = 0, 'ALTER TABLE `users` ADD COLUMN `emailVerifiedAt` datetime DEFAULT NULL AFTER `emailVerified`', 'SELECT 1');
+PREPARE cpi_stmt FROM @cpi_sql;
+EXECUTE cpi_stmt;
+DEALLOCATE PREPARE cpi_stmt;
 
-CREATE PROCEDURE cpi_add_index_if_missing(
-  IN table_name varchar(64),
-  IN index_name varchar(64),
-  IN alter_sql text
-)
-BEGIN
-  IF EXISTS (
-    SELECT 1
-    FROM INFORMATION_SCHEMA.TABLES
-    WHERE TABLE_SCHEMA = DATABASE()
-      AND TABLE_NAME = table_name
-  ) AND NOT EXISTS (
-    SELECT 1
-    FROM INFORMATION_SCHEMA.STATISTICS
-    WHERE TABLE_SCHEMA = DATABASE()
-      AND TABLE_NAME = table_name
-      AND INDEX_NAME = index_name
-  ) THEN
-    SET @cpi_sql = alter_sql;
-    PREPARE cpi_stmt FROM @cpi_sql;
-    EXECUTE cpi_stmt;
-    DEALLOCATE PREPARE cpi_stmt;
-  END IF;
-END//
+SET @cpi_exists = (SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'users' AND COLUMN_NAME = 'ninjaRank');
+SET @cpi_sql = IF(@cpi_exists = 0, 'ALTER TABLE `users` ADD COLUMN `ninjaRank` tinyint(1) NOT NULL DEFAULT 0 AFTER `flag`', 'SELECT 1');
+PREPARE cpi_stmt FROM @cpi_sql;
+EXECUTE cpi_stmt;
+DEALLOCATE PREPARE cpi_stmt;
 
-DELIMITER ;
+SET @cpi_exists = (SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'users' AND COLUMN_NAME = 'ninjaProgress');
+SET @cpi_sql = IF(@cpi_exists = 0, 'ALTER TABLE `users` ADD COLUMN `ninjaProgress` tinyint NOT NULL DEFAULT 0 AFTER `ninjaRank`', 'SELECT 1');
+PREPARE cpi_stmt FROM @cpi_sql;
+EXECUTE cpi_stmt;
+DEALLOCATE PREPARE cpi_stmt;
 
-CALL cpi_add_column_if_missing('users', 'displayName', 'ALTER TABLE `users` ADD COLUMN `displayName` varchar(12) NOT NULL DEFAULT '''' AFTER `username`');
-CALL cpi_add_column_if_missing('users', 'emailVerified', 'ALTER TABLE `users` ADD COLUMN `emailVerified` tinyint(1) NOT NULL DEFAULT 0 AFTER `permaBan`');
-CALL cpi_add_column_if_missing('users', 'emailVerifiedAt', 'ALTER TABLE `users` ADD COLUMN `emailVerifiedAt` datetime DEFAULT NULL AFTER `emailVerified`');
-CALL cpi_add_column_if_missing('users', 'ninjaRank', 'ALTER TABLE `users` ADD COLUMN `ninjaRank` tinyint(1) NOT NULL DEFAULT 0 AFTER `flag`');
-CALL cpi_add_column_if_missing('users', 'ninjaProgress', 'ALTER TABLE `users` ADD COLUMN `ninjaProgress` tinyint NOT NULL DEFAULT 0 AFTER `ninjaRank`');
-CALL cpi_add_column_if_missing('users', 'agentStatus', 'ALTER TABLE `users` ADD COLUMN `agentStatus` tinyint(1) NOT NULL DEFAULT 0 AFTER `ninjaProgress`');
-CALL cpi_add_column_if_missing('users', 'puffle', 'ALTER TABLE `users` ADD COLUMN `puffle` int(11) NOT NULL DEFAULT 0 AFTER `agentStatus`');
-CALL cpi_add_column_if_missing('pets', 'walking', 'ALTER TABLE `pets` ADD COLUMN `walking` tinyint(1) NOT NULL DEFAULT 0 AFTER `feedPostcardId`');
+SET @cpi_exists = (SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'users' AND COLUMN_NAME = 'agentStatus');
+SET @cpi_sql = IF(@cpi_exists = 0, 'ALTER TABLE `users` ADD COLUMN `agentStatus` tinyint(1) NOT NULL DEFAULT 0 AFTER `ninjaProgress`', 'SELECT 1');
+PREPARE cpi_stmt FROM @cpi_sql;
+EXECUTE cpi_stmt;
+DEALLOCATE PREPARE cpi_stmt;
+
+SET @cpi_exists = (SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'users' AND COLUMN_NAME = 'puffle');
+SET @cpi_sql = IF(@cpi_exists = 0, 'ALTER TABLE `users` ADD COLUMN `puffle` int(11) NOT NULL DEFAULT 0 AFTER `agentStatus`', 'SELECT 1');
+PREPARE cpi_stmt FROM @cpi_sql;
+EXECUTE cpi_stmt;
+DEALLOCATE PREPARE cpi_stmt;
+
+SET @cpi_exists = (SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'pets' AND COLUMN_NAME = 'walking');
+SET @cpi_sql = IF(@cpi_exists = 0, 'ALTER TABLE `pets` ADD COLUMN `walking` tinyint(1) NOT NULL DEFAULT 0 AFTER `feedPostcardId`', 'SELECT 1');
+PREPARE cpi_stmt FROM @cpi_sql;
+EXECUTE cpi_stmt;
+DEALLOCATE PREPARE cpi_stmt;
 
 CREATE TABLE IF NOT EXISTS `buddies_request` (
   `userId` int(11) NOT NULL,
@@ -195,9 +180,23 @@ CREATE TABLE IF NOT EXISTS `anti_cheat_events` (
   CONSTRAINT `anti_cheat_events_rule_fk` FOREIGN KEY (`ruleKey`) REFERENCES `anti_cheat_rules` (`key`) ON DELETE RESTRICT ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-CALL cpi_add_column_if_missing('anti_cheat_events', 'adminNote', 'ALTER TABLE `anti_cheat_events` ADD COLUMN `adminNote` text DEFAULT NULL AFTER `metadata`');
-CALL cpi_add_column_if_missing('anti_cheat_events', 'closedAt', 'ALTER TABLE `anti_cheat_events` ADD COLUMN `closedAt` datetime DEFAULT NULL AFTER `adminNote`');
-CALL cpi_add_column_if_missing('anti_cheat_events', 'closedBy', 'ALTER TABLE `anti_cheat_events` ADD COLUMN `closedBy` int(11) DEFAULT NULL AFTER `closedAt`');
+SET @cpi_exists = (SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'anti_cheat_events' AND COLUMN_NAME = 'adminNote');
+SET @cpi_sql = IF(@cpi_exists = 0, 'ALTER TABLE `anti_cheat_events` ADD COLUMN `adminNote` text DEFAULT NULL AFTER `metadata`', 'SELECT 1');
+PREPARE cpi_stmt FROM @cpi_sql;
+EXECUTE cpi_stmt;
+DEALLOCATE PREPARE cpi_stmt;
+
+SET @cpi_exists = (SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'anti_cheat_events' AND COLUMN_NAME = 'closedAt');
+SET @cpi_sql = IF(@cpi_exists = 0, 'ALTER TABLE `anti_cheat_events` ADD COLUMN `closedAt` datetime DEFAULT NULL AFTER `adminNote`', 'SELECT 1');
+PREPARE cpi_stmt FROM @cpi_sql;
+EXECUTE cpi_stmt;
+DEALLOCATE PREPARE cpi_stmt;
+
+SET @cpi_exists = (SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'anti_cheat_events' AND COLUMN_NAME = 'closedBy');
+SET @cpi_sql = IF(@cpi_exists = 0, 'ALTER TABLE `anti_cheat_events` ADD COLUMN `closedBy` int(11) DEFAULT NULL AFTER `closedAt`', 'SELECT 1');
+PREPARE cpi_stmt FROM @cpi_sql;
+EXECUTE cpi_stmt;
+DEALLOCATE PREPARE cpi_stmt;
 
 CREATE TABLE IF NOT EXISTS `anti_cheat_strikes` (
   `id` bigint unsigned NOT NULL AUTO_INCREMENT,
@@ -257,25 +256,60 @@ CREATE TABLE IF NOT EXISTS `player_logs` (
   CONSTRAINT `player_logs_user_fk` FOREIGN KEY (`userId`) REFERENCES `users` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-CALL cpi_add_index_if_missing('buddies_request', 'buddies_request_requester', 'ALTER TABLE `buddies_request` ADD KEY `buddies_request_requester` (`requesterId`)');
-CALL cpi_add_index_if_missing('anti_cheat_events', 'anti_cheat_events_user_detected', 'ALTER TABLE `anti_cheat_events` ADD KEY `anti_cheat_events_user_detected` (`userId`, `detectedAt`)');
-CALL cpi_add_index_if_missing('anti_cheat_events', 'anti_cheat_events_rule_detected', 'ALTER TABLE `anti_cheat_events` ADD KEY `anti_cheat_events_rule_detected` (`ruleKey`, `detectedAt`)');
-CALL cpi_add_index_if_missing('anti_cheat_events', 'anti_cheat_events_severity_detected', 'ALTER TABLE `anti_cheat_events` ADD KEY `anti_cheat_events_severity_detected` (`severity`, `detectedAt`)');
-CALL cpi_add_index_if_missing('player_logs', 'player_logs_created', 'ALTER TABLE `player_logs` ADD KEY `player_logs_created` (`createdAt`)');
-CALL cpi_add_index_if_missing('player_logs', 'player_logs_user_created', 'ALTER TABLE `player_logs` ADD KEY `player_logs_user_created` (`userId`, `createdAt`)');
-CALL cpi_add_index_if_missing('player_logs', 'player_logs_action_created', 'ALTER TABLE `player_logs` ADD KEY `player_logs_action_created` (`action`, `createdAt`)');
+SET @cpi_exists = (SELECT COUNT(*) FROM INFORMATION_SCHEMA.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'buddies_request' AND INDEX_NAME = 'buddies_request_requester');
+SET @cpi_sql = IF(@cpi_exists = 0, 'ALTER TABLE `buddies_request` ADD KEY `buddies_request_requester` (`requesterId`)', 'SELECT 1');
+PREPARE cpi_stmt FROM @cpi_sql;
+EXECUTE cpi_stmt;
+DEALLOCATE PREPARE cpi_stmt;
+
+SET @cpi_exists = (SELECT COUNT(*) FROM INFORMATION_SCHEMA.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'anti_cheat_events' AND INDEX_NAME = 'anti_cheat_events_user_detected');
+SET @cpi_sql = IF(@cpi_exists = 0, 'ALTER TABLE `anti_cheat_events` ADD KEY `anti_cheat_events_user_detected` (`userId`, `detectedAt`)', 'SELECT 1');
+PREPARE cpi_stmt FROM @cpi_sql;
+EXECUTE cpi_stmt;
+DEALLOCATE PREPARE cpi_stmt;
+
+SET @cpi_exists = (SELECT COUNT(*) FROM INFORMATION_SCHEMA.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'anti_cheat_events' AND INDEX_NAME = 'anti_cheat_events_rule_detected');
+SET @cpi_sql = IF(@cpi_exists = 0, 'ALTER TABLE `anti_cheat_events` ADD KEY `anti_cheat_events_rule_detected` (`ruleKey`, `detectedAt`)', 'SELECT 1');
+PREPARE cpi_stmt FROM @cpi_sql;
+EXECUTE cpi_stmt;
+DEALLOCATE PREPARE cpi_stmt;
+
+SET @cpi_exists = (SELECT COUNT(*) FROM INFORMATION_SCHEMA.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'anti_cheat_events' AND INDEX_NAME = 'anti_cheat_events_severity_detected');
+SET @cpi_sql = IF(@cpi_exists = 0, 'ALTER TABLE `anti_cheat_events` ADD KEY `anti_cheat_events_severity_detected` (`severity`, `detectedAt`)', 'SELECT 1');
+PREPARE cpi_stmt FROM @cpi_sql;
+EXECUTE cpi_stmt;
+DEALLOCATE PREPARE cpi_stmt;
+
+SET @cpi_exists = (SELECT COUNT(*) FROM INFORMATION_SCHEMA.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'player_logs' AND INDEX_NAME = 'player_logs_created');
+SET @cpi_sql = IF(@cpi_exists = 0, 'ALTER TABLE `player_logs` ADD KEY `player_logs_created` (`createdAt`)', 'SELECT 1');
+PREPARE cpi_stmt FROM @cpi_sql;
+EXECUTE cpi_stmt;
+DEALLOCATE PREPARE cpi_stmt;
+
+SET @cpi_exists = (SELECT COUNT(*) FROM INFORMATION_SCHEMA.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'player_logs' AND INDEX_NAME = 'player_logs_user_created');
+SET @cpi_sql = IF(@cpi_exists = 0, 'ALTER TABLE `player_logs` ADD KEY `player_logs_user_created` (`userId`, `createdAt`)', 'SELECT 1');
+PREPARE cpi_stmt FROM @cpi_sql;
+EXECUTE cpi_stmt;
+DEALLOCATE PREPARE cpi_stmt;
+
+SET @cpi_exists = (SELECT COUNT(*) FROM INFORMATION_SCHEMA.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'player_logs' AND INDEX_NAME = 'player_logs_action_created');
+SET @cpi_sql = IF(@cpi_exists = 0, 'ALTER TABLE `player_logs` ADD KEY `player_logs_action_created` (`action`, `createdAt`)', 'SELECT 1');
+PREPARE cpi_stmt FROM @cpi_sql;
+EXECUTE cpi_stmt;
+DEALLOCATE PREPARE cpi_stmt;
 
 INSERT INTO `anti_cheat_rules` (`key`, `enabled`, `severity`, `strikePoints`, `detectOnly`, `description`, `config`) VALUES
 ('__anti_cheat_policy__', 0, 'info', 0, 1, 'Global anti-cheat strike ban policy.', JSON_OBJECT('strikeThreshold', 15, 'banHours', 168)),
 ('coin_invalid_payload', 1, 'medium', 1, 1, 'Client sent an invalid game_over coin payload.', JSON_OBJECT()),
 ('coin_negative_payout', 1, 'high', 1, 1, 'Client sent a negative game_over payout.', JSON_OBJECT()),
-('coin_payout_too_high', 1, 'high', 1, 1, 'Client sent a game_over payout above the allowed room cap.', JSON_OBJECT()),
-('coin_payout_too_fast', 1, 'medium', 1, 1, 'Client sent game_over too soon after starting a Flash game session.', JSON_OBJECT()),
+('coin_payout_too_high', 1, 'high', 1, 1, 'Client sent a game_over payout above the allowed cap.', JSON_OBJECT('payoutLimit', 1000)),
+('coin_payout_too_fast', 1, 'medium', 1, 1, 'Client sent game_over too soon after starting a Flash game session.', JSON_OBJECT('minimumGameTimeMs', 5000)),
 ('coin_duplicate_game_over', 1, 'medium', 1, 1, 'Client sent more than one accepted game_over for the same game session.', JSON_OBJECT()),
 ('coin_no_valid_session', 1, 'high', 1, 1, 'Client sent game_over without a valid Flash game session.', JSON_OBJECT()),
 ('coin_server_authoritative_game', 1, 'high', 1, 1, 'Client sent game_over for a server-authoritative game.', JSON_OBJECT()),
 ('coin_game_start_invalid_room', 1, 'medium', 1, 1, 'Client attempted to start a Flash game session from an invalid room.', JSON_OBJECT()),
-('coin_invalid_session', 1, 'high', 1, 1, 'Client sent game_over with a missing or mismatched Flash game session ID.', JSON_OBJECT())
+('coin_invalid_session', 1, 'high', 1, 1, 'Client sent game_over with a missing or mismatched Flash game session ID.', JSON_OBJECT()),
+('coin_critical_balance_jump', 1, 'medium', 1, 1, 'A player coin balance increased by a critical amount in a single update.', JSON_OBJECT('criticalGain', 4000))
 ON DUPLICATE KEY UPDATE
   `enabled` = VALUES(`enabled`),
   `severity` = VALUES(`severity`),
@@ -285,8 +319,5 @@ ON DUPLICATE KEY UPDATE
   `config` = VALUES(`config`);
 
 INSERT INTO `schema_migrations` (`id`) VALUES
-('202605300001_sync_yukon_schema.sql')
+('202605301000_cpi_full_schema.sql')
 ON DUPLICATE KEY UPDATE `id` = VALUES(`id`);
-
-DROP PROCEDURE IF EXISTS cpi_add_column_if_missing;
-DROP PROCEDURE IF EXISTS cpi_add_index_if_missing;
