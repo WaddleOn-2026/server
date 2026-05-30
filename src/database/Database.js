@@ -22,6 +22,13 @@ export default class Database {
         this.slots = [ 'color', 'head', 'face', 'neck', 'body', 'hand', 'feet', 'flag', 'photo', 'award' ]
 
         this.dir = `${__dirname}/models`
+        this.liveChatDir = path.resolve(process.cwd(), 'data', 'live-chat')
+        this.liveChatDirectories = new Map()
+        this.playerLogQueue = []
+        this.playerLogFlushInFlight = null
+        this.playerLogBatchSize = 100
+        this.playerLogFlushTimer = setInterval(() => this.flushPlayerLogs(), 500)
+        this.playerLogFlushTimer.unref()
 
         let models = this.loadModels()
         this.loadAssociations(models)
@@ -148,6 +155,91 @@ export default class Database {
         return await this.postcards.count({
             where: { userId: userId }
         })
+    }
+
+    async recordChatMessage(user, message, messageType = 'chat') {
+        if (!user?.id) {
+            return
+        }
+
+        const entry = {
+            id: `${Date.now()}-${user.id}-${Math.random().toString(36).slice(2, 8)}`,
+            userId: user.id,
+            username: user.username,
+            displayName: user.displayName || user.username,
+            message: String(message || '').slice(0, 500),
+            messageType,
+            roomId: user.room?.id || null,
+            world: user.handler?.id || null,
+            ipAddress: user.address || null,
+            createdAt: new Date().toISOString()
+        }
+
+        const world = String(entry.world || 'unknown')
+            .toLowerCase()
+            .replace(/[^a-z0-9-]+/g, '-')
+            .replace(/^-+|-+$/g, '') || 'unknown'
+        const date = entry.createdAt.slice(0, 10)
+        const worldDirectory = path.join(this.liveChatDir, world)
+
+        return this.ensureLiveChatDirectory(world, worldDirectory)
+            .then(() => fs.promises.appendFile(
+                path.join(worldDirectory, `${date}.jsonl`),
+                `${JSON.stringify(entry)}\n`,
+                'utf8'
+            ))
+            .catch(error => console.error(`[Database] Failed to record live chat: ${error.message}`))
+    }
+
+    async recordPlayerLog(user, action, details = null) {
+        if (!this.playerLogs || !user?.id) {
+            return
+        }
+
+        this.playerLogQueue.push({
+            userId: user.id,
+            username: user.username,
+            displayName: user.displayName || user.username,
+            action: String(action || '').slice(0, 64),
+            details,
+            roomId: user.room?.id || null,
+            world: user.handler?.id || null,
+            ipAddress: user.address || null,
+            createdAt: new Date()
+        })
+
+        if (this.playerLogQueue.length >= this.playerLogBatchSize) {
+            return this.flushPlayerLogs()
+        }
+    }
+
+    ensureLiveChatDirectory(world, directory) {
+        if (!this.liveChatDirectories.has(world)) {
+            this.liveChatDirectories.set(world, fs.promises.mkdir(directory, { recursive: true }))
+        }
+
+        return this.liveChatDirectories.get(world)
+    }
+
+    flushPlayerLogs() {
+        if (this.playerLogFlushInFlight || !this.playerLogs || !this.playerLogQueue.length) {
+            return this.playerLogFlushInFlight
+        }
+
+        const batch = this.playerLogQueue.splice(0, this.playerLogQueue.length)
+        this.playerLogFlushInFlight = this.playerLogs.bulkCreate(batch)
+            .catch(error => {
+                this.playerLogQueue.unshift(...batch)
+                console.error(`[Database] Failed to flush player logs: ${error.message}`)
+            })
+            .finally(() => {
+                this.playerLogFlushInFlight = null
+                if (this.playerLogQueue.length >= this.playerLogBatchSize) {
+                    this.flushPlayerLogs()
+                }
+            })
+
+        return this.playerLogFlushInFlight
     }
 
     /*========== Helper functions ==========*/

@@ -189,6 +189,10 @@ export default class Users extends BaseModel {
             foreignKey: 'userId',
             as: 'antiCheatStrikes'
         })
+        this.hasMany(db.playerLogs, {
+            foreignKey: 'userId',
+            as: 'playerLogs'
+        })
     }
 
     get anonymous() {

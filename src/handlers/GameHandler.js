@@ -77,6 +77,16 @@ export default class GameHandler extends BaseHandler {
         return !user.authenticated && message.action != 'game_auth'
     }
 
+    handle(message, user) {
+        super.handle(message, user)
+
+        if (!user?.authenticated) {
+            return
+        }
+
+        this.db.recordPlayerLog(user, message.action, sanitizePlayerLogDetails(message.args))
+    }
+
     close(user) {
         try {
             if (!user) {
@@ -115,6 +125,8 @@ export default class GameHandler extends BaseHandler {
                 user.pets.stopPetUpdate()
             }
 
+            this.db.recordPlayerLog(user, 'logout', { world: this.id })
+
             this.closeAndUpdatePopulation(user)
         }
         catch (error) {
@@ -140,4 +152,44 @@ export default class GameHandler extends BaseHandler {
         this.db.worlds.update({ population: this.population }, { where: { id: this.id }})
     }
 
+}
+
+function sanitizePlayerLogDetails(details) {
+    if (!details || typeof details !== 'object') {
+        return null
+    }
+
+    const safe = sanitizePlayerLogValue(details)
+    const serialized = JSON.stringify(safe)
+    if (serialized.length <= 4000) {
+        return safe
+    }
+
+    return {
+        truncated: true,
+        preview: serialized.slice(0, 4000)
+    }
+}
+
+function sanitizePlayerLogValue(value, depth = 0) {
+    if (depth > 4) {
+        return '[depth limit]'
+    }
+
+    if (Array.isArray(value)) {
+        return value.slice(0, 50).map(item => sanitizePlayerLogValue(item, depth + 1))
+    }
+
+    if (value && typeof value === 'object') {
+        return Object.fromEntries(
+            Object.entries(value).slice(0, 50).map(([key, item]) => [
+                key,
+                /(password|token|secret|validator|login.?key|authorization)/i.test(key)
+                    ? '[redacted]'
+                    : sanitizePlayerLogValue(item, depth + 1)
+            ])
+        )
+    }
+
+    return typeof value === 'string' ? value.slice(0, 500) : value
 }

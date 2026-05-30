@@ -106,6 +106,8 @@ export default class GameAuth extends GamePlugin {
 
         response.buddyRequests = Array.isArray(user.buddyRequestDetails) ? user.buddyRequestDetails : []
 
+        this.db.recordPlayerLog(user, 'login', { world: this.handler.id })
+
         user.send('game_auth', response)
     }
 
