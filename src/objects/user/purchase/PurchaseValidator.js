@@ -11,23 +11,23 @@ export default class PurchaseValidator {
         return this.user.crumbs
     }
 
-    item(id) {
+    async item(id) {
         return this.validate(id, 'items', this.user.inventory)
     }
 
-    igloo(id) {
+    async igloo(id) {
         return this.validate(id, 'igloos', this.user.igloos)
     }
 
-    furniture(id) {
+    async furniture(id) {
         return this.validate(id, 'furnitures')
     }
 
-    flooring(id) {
+    async flooring(id) {
         return this.validate(id, 'floorings', [this.user.room.flooring])
     }
 
-    validate(id, type, includes = []) {
+    async validate(id, type, includes = []) {
         id = parseInt(id)
 
         if (!isNumber(id)) {
@@ -38,8 +38,11 @@ export default class PurchaseValidator {
 
         if (!item) {
             return false
+        }
 
-        } else if (item.cost > this.user.coins) {
+        const coins = await this.user.getPersistedCoins()
+
+        if (item.cost > coins) {
             this.user.send('error', { error: 'You need more coins.' })
             return false
 

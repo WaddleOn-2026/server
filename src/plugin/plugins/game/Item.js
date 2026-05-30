@@ -31,8 +31,8 @@ export default class Item extends GamePlugin {
         user.setItem(slot, args.item)
     }
 
-    addItem(args, user) {
-        const item = user.validatePurchase.item(args.item)
+    async addItem(args, user) {
+        const item = await user.validatePurchase.item(args.item)
 
         if (!item) {
             return
@@ -49,8 +49,8 @@ export default class Item extends GamePlugin {
             user.addSystemMail(agentPostcard)
         }
 
-        user.updateCoins(-item.cost)
-        user.send('add_item', { item: args.item, name: item.name, slot: slot, coins: user.coins })
+        const coins = await user.updateCoins(-item.cost)
+        user.send('add_item', { item: args.item, name: item.name, slot: slot, coins: coins })
     }
 
     removeItem(args, user) {

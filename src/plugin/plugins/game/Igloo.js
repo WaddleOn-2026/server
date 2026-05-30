@@ -28,7 +28,7 @@ export default class Igloo extends GamePlugin {
     // Events
 
     async addIgloo(args, user) {
-        let igloo = user.validatePurchase.igloo(args.igloo)
+        let igloo = await user.validatePurchase.igloo(args.igloo)
 
         if (!igloo) {
             return
@@ -36,12 +36,12 @@ export default class Igloo extends GamePlugin {
 
         user.igloos.add(args.igloo)
 
-        user.updateCoins(-igloo.cost)
-        user.send('add_igloo', { igloo: args.igloo, coins: user.coins })
+        const coins = await user.updateCoins(-igloo.cost)
+        user.send('add_igloo', { igloo: args.igloo, coins: coins })
     }
 
-    addFurniture(args, user) {
-        let furniture = user.validatePurchase.furniture(args.furniture)
+    async addFurniture(args, user) {
+        let furniture = await user.validatePurchase.furniture(args.furniture)
 
         if (!furniture) {
             return
@@ -49,8 +49,8 @@ export default class Igloo extends GamePlugin {
 
         // If furniture added successfuly
         if (user.furniture.add(args.furniture)) {
-            user.updateCoins(-furniture.cost)
-            user.send('add_furniture', { furniture: args.furniture, coins: user.coins })
+            const coins = await user.updateCoins(-furniture.cost)
+            user.send('add_furniture', { furniture: args.furniture, coins: coins })
         }
     }
 
@@ -109,14 +109,14 @@ export default class Igloo extends GamePlugin {
         this.db.furnitures.bulkCreate(igloo.furniture)
     }
 
-    updateFlooring(args, user) {
+    async updateFlooring(args, user) {
         let igloo = this.getIgloo(user.id)
 
         if (!igloo || igloo != user.room) {
             return
         }
 
-        let flooring = user.validatePurchase.flooring(args.flooring)
+        let flooring = await user.validatePurchase.flooring(args.flooring)
 
         if (!flooring) {
             return
@@ -125,8 +125,8 @@ export default class Igloo extends GamePlugin {
         igloo.update({ flooring: args.flooring })
         igloo.flooring = args.flooring
 
-        user.updateCoins(-flooring.cost)
-        user.send('update_flooring', { flooring: args.flooring, coins: user.coins })
+        const coins = await user.updateCoins(-flooring.cost)
+        user.send('update_flooring', { flooring: args.flooring, coins: coins })
     }
 
     updateMusic(args, user) {

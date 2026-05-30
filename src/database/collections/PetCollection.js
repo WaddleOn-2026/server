@@ -37,7 +37,9 @@ export default class PetCollection extends Collection {
 
         const pet = pets[typeId]
 
-        if (this.user.coins < pet.cost) {
+        const currentCoins = await this.user.getPersistedCoins()
+
+        if (currentCoins < pet.cost) {
             this.user.send('error', { error: 'You need more coins.' })
             return
         }
@@ -47,8 +49,8 @@ export default class PetCollection extends Collection {
 
             this.addModel(model)
 
-            this.user.updateCoins(-pet.cost)
-            this.user.send('adopt_pet', { id: model.id, typeId: typeId, coins: this.user.coins })
+            const coins = await this.user.updateCoins(-pet.cost)
+            this.user.send('adopt_pet', { id: model.id, typeId: typeId, coins: coins })
             this.user.room.send(this.user, 'adopt_pet_anim', { userId: this.user.id, id: model.id, typeId: typeId })
             this.user.addSystemMail(adoptPostcard, name)
 

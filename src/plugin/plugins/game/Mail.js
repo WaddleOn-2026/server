@@ -25,13 +25,14 @@ export default class Mail extends GamePlugin {
         }
     }
 
-    sendMail(args, user) {
+    async sendMail(args, user) {
         if (!hasProps(args, 'recipient', 'postcardId')) return
         if (!isNumber(args.recipient) || !isNumber(args.postcardId)) return
 
-        // Insufficient coins
-        if (user.coins < this.postcardCost) {
-            return this.sendMailResponse(user, this.responses.InsufficientCoins)
+        const coins = await user.getPersistedCoins()
+
+        if (coins < this.postcardCost) {
+            return this.sendMailResponse(user, this.responses.InsufficientCoins, coins)
         }
 
         const recipient = this.usersById[args.recipient]
@@ -106,16 +107,16 @@ export default class Mail extends GamePlugin {
         this.removeCoins(user)
     }
 
-    removeCoins(user) {
-        user.updateCoins(-this.postcardCost)
-        this.sendMailResponse(user, this.responses.Success)
+    async removeCoins(user) {
+        const coins = await user.updateCoins(-this.postcardCost)
+        this.sendMailResponse(user, this.responses.Success, coins)
     }
 
     /**
      * Send response to the sending user.
      */
-    sendMailResponse(user, response) {
-        user.send('send_mail', { coins: user.coins, response: response })
+    sendMailResponse(user, response, coins = user.coins) {
+        user.send('send_mail', { coins: coins, response: response })
     }
 
 }
