@@ -81,6 +81,16 @@ export default class Minigame extends GamePlugin {
     }
 
     gameOver(args, user) {
+        const attemptedPayout = this.normalizeCoins(args?.coins)
+        if (!attemptedPayout.reason && attemptedPayout.coins === 0) {
+            if (user.gameSession) {
+                user.gameSession.paid = true
+            }
+
+            user.updateCoins(0, true)
+            return
+        }
+
         const payout = this.validatePayout(args, user)
 
         if (!payout.accepted) {
