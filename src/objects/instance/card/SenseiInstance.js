@@ -60,6 +60,11 @@ export default class SenseiInstance extends CardInstance {
 
         user.send('send_deal', { cards: cards })
         user.send('send_opponent_deal', { deal: senseiCards.length })
+
+        if (!this.hasPlayableCards(this.me)) {
+            this.updateNinja(this.sensei, this.me)
+            this.sendWin(0)
+        }
     }
 
     handlePickCard(args, user) {
