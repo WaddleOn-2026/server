@@ -42,6 +42,14 @@
         "spawn": 0
     },
     {
+        "id": 122,
+        "name": "school",
+        "member": 0,
+        "maxUsers": 80,
+        "game": 0,
+        "spawn": 0
+    },
+    {
         "id": 130,
         "name": "shop",
         "member": 0,
