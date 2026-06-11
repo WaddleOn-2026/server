@@ -35,6 +35,9 @@
     "account": {
         "requireEmailVerification": true
     },
+    "moderation": {
+        "perspectiveApiKey": ""
+    },
     "worlds": {
         "Login": {
             "host": "localhost",

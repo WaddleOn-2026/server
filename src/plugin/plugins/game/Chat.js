@@ -1,6 +1,6 @@
 import GamePlugin from '@plugin/GamePlugin'
 
-import { filterChatMessage } from '@utils/profanity'
+import { isToxicMessage } from '@utils/profanity'
 import { hasProps, isNumber, isString, isLength } from '@utils/validation'
 
 
@@ -34,7 +34,7 @@ export default class Chat extends GamePlugin {
 
     // Events
 
-    sendMessage(args, user) {
+    async sendMessage(args, user) {
         if (!hasProps(args, 'message')) {
             return
         }
@@ -58,9 +58,10 @@ export default class Chat extends GamePlugin {
             return
         }
 
-        args.message = filterChatMessage(args.message)
-
         this.db.recordChatMessage(user, args.message, 'chat')
+
+        const isToxic = await isToxicMessage(args.message)
+        if (isToxic) return user.send('send_warning')
 
         user.room.send(user, 'send_message', { id: user.id, message: args.message }, [], true)
     }
