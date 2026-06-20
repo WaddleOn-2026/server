@@ -461,7 +461,8 @@ export default class GameUser extends User {
             'buddyRequestDetails',
             'x',
             'y',
-            'frame'
+            'frame',
+            'character'
         )
 
         data.displayName = data.displayName || data.username

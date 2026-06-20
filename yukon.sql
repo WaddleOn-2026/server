@@ -112,6 +112,7 @@ CREATE TABLE `users` (
   `password` char(60) NOT NULL,
   `loginKey` text DEFAULT NULL,
   `rank` tinyint(1) NOT NULL DEFAULT 1,
+  `character` INT DEFAULT NULL,
   `permaBan` tinyint(1) NOT NULL DEFAULT 0,
   `joinTime` timestamp NOT NULL DEFAULT current_timestamp(),
   `coins` int(11) NOT NULL DEFAULT 500,

@@ -2,6 +2,8 @@ import GamePlugin from '@plugin/GamePlugin'
 
 import { hasProps, isNumber } from '@utils/validation'
 
+import characters from '@data/characters'
+
 
 export default class Get extends GamePlugin {
 
@@ -9,7 +11,8 @@ export default class Get extends GamePlugin {
         super(handler)
 
         this.events = {
-            'get_player': this.getPlayer
+            'get_player': this.getPlayer,
+            'get_characters': this.getCharacters
         }
     }
 
@@ -34,6 +37,10 @@ export default class Get extends GamePlugin {
         if (u) {
             user.send('get_player', { penguin: u.anonymous })
         }
+    }
+
+    async getCharacters(_args, user){
+        return user.send("get_characters", { characters: characters })
     }
 
 }

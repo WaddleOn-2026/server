@@ -41,6 +41,10 @@ export default class Users extends BaseModel {
                     allowNull: false,
                     defaultValue: 1
                 },
+                character: {
+                    type: DataTypes.INTEGER(11),
+                    allowNull: true,
+                },
                 permaBan: {
                     type: DataTypes.BOOLEAN,
                     allowNull: false,

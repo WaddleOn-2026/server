@@ -21,6 +21,7 @@ export default class GameHandler extends BaseHandler {
         super(id, users, db, config)
 
         this.crumbs = {
+            characters: data.characters,
             items: data.items,
             igloos: data.igloos,
             furnitures: data.furnitures,

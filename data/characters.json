@@ -1,0 +1,142 @@
+{
+    "1": {
+        "name": "Rockhopper",
+        "gift_id": 9215,
+        "stamp_id": 7
+    },
+    "2": {
+        "name": "Aunt Arctic",
+        "gift_id": 9196,
+        "stamp_id": 33
+    },
+    "3": {
+        "name": "Cadence",
+        "gift_id": 9217,
+        "stamp_id": 31
+    },
+    "4": {
+        "name": "Gary",
+        "gift_id": 9190,
+        "stamp_id": 8
+    },
+    "5": {
+        "name": "Franky",
+        "gift_id": 9251,
+        "stamp_id": 32
+    },
+    "6": {
+        "name": "Petey K",
+        "gift_id": 9251,
+        "stamp_id": 35
+    },
+    "7": {
+        "name": "G Billy",
+        "gift_id": 9251,
+        "stamp_id": 34
+    },
+    "8": {
+        "name": "Stompin Bob",
+        "gift_id": 9251,
+        "stamp_id": 36
+    },
+    "9": {
+        "name": "Sensei",
+        "gift_id": 9200,
+        "stamp_id": 290
+    },
+    "10": {
+        "name": "Herbert P Bear",
+        "gift_id": 9239,
+        "stamp_id": 466
+    },
+    "11": {
+        "name": "Wheel Bot",
+        "gift_id": null,
+        "stamp_id": null
+    },
+    "12": {
+        "name": "Jet Bot",
+        "gift_id": null,
+        "stamp_id": null
+    },
+    "13": {
+        "name": "Snow Bot",
+        "gift_id": null,
+        "stamp_id": null
+    },
+    "14": {
+        "name": "Protobot",
+        "gift_id": null,
+        "stamp_id": null
+    },
+    "15": {
+        "name": "Dot",
+        "gift_id": 9303,
+        "stamp_id": null
+    },
+    "16": {
+        "name": "Rookie",
+        "gift_id": 9250,
+        "stamp_id": 358
+    },
+    "17": {
+        "name": "Jet Pack Guy",
+        "gift_id": null,
+        "stamp_id": null
+    },
+    "18": {
+        "name": "Director",
+        "gift_id": null,
+        "stamp_id": null
+    },
+    "19": {
+        "name": "Klutzy",
+        "gift_id": null,
+        "stamp_id": null
+    },
+    "25": {
+        "name": "G",
+        "gift_id": 9190,
+        "stamp_id": null
+    },
+    "26": {
+        "name": "Rocky",
+        "gift_id": 9156,
+        "stamp_id": null
+    },
+    "27": {
+        "name": "CeCe",
+        "gift_id": 9156,
+        "stamp_id": null
+    },
+    "28": {
+        "name": "PH",
+        "gift_id": 9193,
+        "stamp_id": 448
+    },
+    "31": {
+        "name": "Brady",
+        "gift_id": 9211,
+        "stamp_id": null
+    },
+    "32": {
+        "name": "McKenzie",
+        "gift_id": 9211,
+        "stamp_id": null
+    },
+    "33": {
+        "name": "Kermit The Frog",
+        "gift_id": 9252,
+        "stamp_id": null
+    },
+    "35": {
+        "name": "Sam",
+        "gift_id": 9277,
+        "stamp_id": null
+    },
+    "36": {
+        "name": "Merry Walrus",
+        "gift_id": 9286,
+        "stamp_id": null
+    }
+}

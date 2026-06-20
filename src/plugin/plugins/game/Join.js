@@ -42,8 +42,14 @@ export default class Join extends GamePlugin {
             this.db.authTokens.create({ userId: user.id, selector: user.token.selector, validator: user.token.validatorHash })
         }
 
-        let spawn = this.getSpawn()
-        user.joinRoom(spawn)
+        if(user.character != null){
+            let igloo = await this.getIgloo(user.id)
+            user.joinRoom(igloo, user.x, user.y)
+        }
+        else{
+            let spawn = this.getSpawn()
+            user.joinRoom(spawn)
+        }
 
         user.joinedServer = true
 
