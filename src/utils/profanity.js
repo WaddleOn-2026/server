@@ -1,7 +1,7 @@
 import Perspective from 'perspective-api-client'
 import config from '../../config/config.json'
 
-const perspectiveApiKey = config.moderation.perspectiveApiKey
+const perspectiveApiKey = (config.moderation && config.moderation.perspectiveApiKey) || ''
 if (!perspectiveApiKey) console.warn('[Perspective API] No API key provided. Word filter will be disabled.')
 
 const client = perspectiveApiKey ? new Perspective({ apiKey: perspectiveApiKey }) : null
