@@ -129,6 +129,26 @@ export default class Users extends BaseModel {
                     allowNull: false,
                     defaultValue: 0
                 },
+                stampbookColor: {
+                    type: DataTypes.INTEGER(4),
+                    allowNull: false,
+                    defaultValue: 1
+                },
+                stampbookPattern: {
+                    type: DataTypes.INTEGER(4),
+                    allowNull: false,
+                    defaultValue: 1
+                },
+                stampbookHighlight: {
+                    type: DataTypes.INTEGER(4),
+                    allowNull: false,
+                    defaultValue: 1
+                },
+                stampbookClasp: {
+                    type: DataTypes.INTEGER(4),
+                    allowNull: false,
+                    defaultValue: 1
+                },
                 agentStatus: {
                     type: DataTypes.BOOLEAN,
                     allowNull: false,
@@ -189,6 +209,10 @@ export default class Users extends BaseModel {
         this.hasMany(db.pets, {
             foreignKey: 'userId',
             as: 'pets'
+        })
+        this.hasMany(db.stamps, {
+            foreignKey: 'userId',
+            as: 'stamps'
         })
         this.hasMany(db.antiCheatEvents, {
             foreignKey: 'userId',

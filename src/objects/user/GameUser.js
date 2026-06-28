@@ -11,6 +11,7 @@ import IgnoreCollection from '@database/collections/IgnoreCollection'
 import InventoryCollection from '@database/collections/InventoryCollection'
 import PetCollection from '@database/collections/PetCollection'
 import PostcardCollection from '@database/collections/PostcardCollection'
+import StampCollection from '@database/collections/StampCollection'
 
 import PurchaseValidator from './purchase/PurchaseValidator'
 
@@ -396,6 +397,11 @@ export default class GameUser extends User {
                         model: this.db.pets,
                         as: 'pets',
                         separate: true
+                    },
+                    {
+                        model: this.db.stamps,
+                        as: 'stamps',
+                        separate: true
                     }
                 ]
             })
@@ -419,6 +425,7 @@ export default class GameUser extends User {
             this.cards = new CardCollection(this, user.cards)
             this.postcards = new PostcardCollection(this, user.postcards)
             this.pets = new PetCollection(this, user.pets)
+            this.stamps = new StampCollection(this, user.stamps)
 
             const walking = user.pets.find(pet => pet.walking)
             if (walking) {

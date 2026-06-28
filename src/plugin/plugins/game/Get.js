@@ -12,7 +12,8 @@ export default class Get extends GamePlugin {
 
         this.events = {
             'get_player': this.getPlayer,
-            'get_characters': this.getCharacters
+            'get_characters': this.getCharacters,
+            'get_stampbook_data': this.getStampbookData,
         }
     }
 
@@ -39,8 +40,41 @@ export default class Get extends GamePlugin {
         }
     }
 
-    async getCharacters(_args, user){
+    async getCharacters(args, user) {
         return user.send("get_characters", { characters: characters })
+    }
+
+    async getStampbookData(args, user) {
+        if (!hasProps(args, 'id')) {
+            return
+        }
+
+        if (!isNumber(args.id)) {
+            return
+        }
+
+        let cover = await this.db.getCoverStamps(args.id)
+
+        if (args.id in this.usersById) {
+            let u = this.usersById[args.id]
+            user.send('get_stampbook_data', { stamps: u.stamps.toArray(), color: u.stampbookColor, pattern: u.stampbookPattern, highlight: u.stampbookHighlight, clasp: u.stampbookClasp, nickname: u.username, penguinColor: u.color, inventory: u.inventory, cover: cover.map(stamp => ({ id: stamp.stampId, x: stamp.x, y: stamp.y, type: stamp.type })) })
+            return
+        }
+
+        let u = await this.db.getUserById(args.id)
+        if (u) {
+            user.send('get_stampbook_data', {
+                stamps: u.stamps.toArray(),
+                color: u.stampbookColor,
+                pattern: u.stampbookPattern,
+                highlight: u.stampbookHighlight,
+                clasp: u.stampbookClasp,
+                nickname: u.username,
+                penguinColor: u.color,
+                inventory: u.inventory,
+                cover: cover.map(stamp => ({ id: stamp.stampId, x: stamp.x, y: stamp.y, type: stamp.type }))
+            })
+        }
     }
 
 }

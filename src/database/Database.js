@@ -157,6 +157,35 @@ export default class Database {
         })
     }
 
+    async getUserStamps(userId) {
+        return await this.findAll('stamps', {
+            where: { userId: userId }
+        })
+    }
+
+    async getCoverStamps(userId) {
+        return await this.findAll('coverStamps', {
+            where: { userId: userId },
+            raw: true
+        })
+    }
+
+    async setCoverStamps(userId, cover) {
+        await this.coverStamps.destroy({
+            where: { userId: userId }
+        })
+
+        for (let stamp of cover) {
+            await this.coverStamps.create({
+                userId: userId,
+                stampId: stamp.id,
+                type: stamp.type || 'stamp', // Default to 'stamp' if type is not provided
+                x: stamp.x,
+                y: stamp.y
+            })
+        }
+    }
+
     async recordChatMessage(user, message, messageType = 'chat') {
         if (!user?.id) {
             return
