@@ -82,6 +82,18 @@ CREATE TABLE `inventories` (
   `itemId` int(11) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1 COMMENT='User owned clothing';
 
+CREATE TABLE `linked_users` (
+  `userId` int(11) NOT NULL,
+  `externalUserId` BIGINT UNSIGNED NOT NULL,
+  `linkedAt` timestamp NOT NULL DEFAULT current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=latin1 COMMENT='Users linked to Discord';
+
+CREATE TABLE `linking_codes` (
+  `code` char(6) NOT NULL,
+  `externalUserId` BIGINT UNSIGNED NOT NULL,
+  `expiresAt` timestamp NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=latin1 COMMENT='Pending codes for linking to Discord';
+
 CREATE TABLE `pets` (
   `id` int(11) NOT NULL,
   `userId` int(11) NOT NULL,
@@ -203,6 +215,18 @@ ALTER TABLE `ignores`
 
 ALTER TABLE `inventories`
   ADD PRIMARY KEY (`userId`,`itemId`) USING BTREE;
+
+ALTER TABLE `linked_users`
+  ADD PRIMARY KEY (`userId`),
+  ADD UNIQUE KEY `externalUserId` (`externalUserId`),
+  ADD CONSTRAINT `linked_users_ibfk_1`
+    FOREIGN KEY (`userId`)
+    REFERENCES `users` (`id`)
+    ON DELETE CASCADE;
+
+ALTER TABLE `linking_codes`
+  ADD PRIMARY KEY (`code`),
+  ADD UNIQUE KEY `externalUserId` (`externalUserId`);
 
 ALTER TABLE `pets`
   ADD PRIMARY KEY (`id`),
