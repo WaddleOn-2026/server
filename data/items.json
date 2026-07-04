@@ -47923,5 +47923,14 @@
         "bait": 1,
         "patched": 0,
         "treasure": 0
+    },
+    "91908": {
+        "name": "Fabi's Hair",
+        "type": 2,
+        "cost": 0,
+        "member": 1,
+        "bait": 0,
+        "patched": 0,
+        "treasure": 0
     }
 }
