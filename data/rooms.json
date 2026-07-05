@@ -243,7 +243,9 @@
         "member": 0,
         "maxUsers": 80,
         "game": 0,
-        "spawn": 1
+        "spawn": 1,
+        "width": 1654,
+        "height": 1066
     },
     {
         "id": 806,
