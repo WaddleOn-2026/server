@@ -154,7 +154,10 @@ export default class Chat extends GamePlugin {
 
     addCoins(args, user) {
         if (user.isModerator) {
-            user.updateCoins(args[0], true)
+            // Tag as an admin-originated credit so the anti-cheat critical
+            // balance jump rule can exempt it (a moderator awarding coins is
+            // not a cheat and must not raise a strike).
+            user.updateCoins(args[0], true, { source: 'admin', action: 'admin_add_coins' })
         }
     }
 

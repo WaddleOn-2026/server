@@ -13,7 +13,14 @@ const fallbackRules = {
         severity: 'high',
         strikePoints: 1,
         description: 'Client sent a game_over payout above the allowed cap.',
-        config: { payoutLimit: 1000 }
+        config: { payoutLimit: 30000 }
+    },
+    coin_payout_rate_too_high: {
+        severity: 'high',
+        strikePoints: 1,
+        detectOnly: true,
+        description: 'Client sent a game_over payout that accrued coins faster than is possible.',
+        config: { maxCoinsPerSecond: 15, graceCoins: 300 }
     },
     coin_payout_too_fast: {
         severity: 'medium',
@@ -88,6 +95,14 @@ export default class AntiCheat {
             return
         }
 
+        // Coin credits made by a moderator (e.g. the `ac` add-coins command)
+        // legitimately jump a player's balance. They are tagged with an
+        // `admin` source so we can skip the critical balance jump heuristic
+        // and avoid raising strikes against admin awards.
+        if (this.isExemptCriticalCoinSource(details.source)) {
+            return
+        }
+
         const threshold = this.resolveCriticalCoinThreshold(rule, details.fallbackThreshold)
         const gain = Number(details.gain) || 0
 
@@ -105,6 +120,14 @@ export default class AntiCheat {
         }, {
             action: details.action ?? 'update_coins'
         })
+    }
+
+    isExemptCriticalCoinSource(source) {
+        if (typeof source !== 'string') {
+            return false
+        }
+
+        return source.trim().toLowerCase() === 'admin'
     }
 
     resolveCriticalCoinThreshold(rule, fallback) {
